@@ -105,6 +105,10 @@ email_monitor/
 ├── templates/                # 17 templates Jinja2 (tema NOC claro/oscuro)
 ├── static/style.css
 ├── Dockerfile + docker-compose.yml
+├── docs/                     # Documentación para otros agentes IA
+│   ├── AGENTS.md              # Contexto técnico completo
+│   ├── MEJORAS.md             # Historial de mejoras implementadas
+│   └── TAREAS.md              # Plan de trabajo y fases
 ├── setup.bat / setup.sh
 └── .env / .env.example
 ```
@@ -114,3 +118,11 @@ email_monitor/
 ```bash
 docker-compose up -d
 ```
+
+## Documentación para otros agentes IA
+
+Los archivos en `docs/` están diseñados para que cualquier agente IA retome el proyecto sin necesidad de leer todo el código base:
+
+- [`docs/AGENTS.md`](docs/AGENTS.md) — Contexto técnico completo: estructura, modelos, convenciones, archivos clave, endpoints y comandos
+- [`docs/MEJORAS.md`](docs/MEJORAS.md) — Historial detallado de cada mejora implementada con referencias a archivos y métodos
+- [`docs/TAREAS.md`](docs/TAREAS.md) — Plan de trabajo organizado en fases con checklist de tareas completadas y pendientes
