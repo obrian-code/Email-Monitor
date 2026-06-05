@@ -30,4 +30,20 @@
         </div>
     </form>
 </div>
+
+<div class="card" style="margin-top: 2rem;">
+    <div class="card-header">
+        <h2>📦 Backup y Restauración</h2>
+    </div>
+    <div class="card-body">
+        <p>Exporta toda la base de datos (cuentas, correos, alertas, configuración) como JSON.</p>
+        <div style="display:flex; gap:1rem; align-items:center; flex-wrap:wrap;">
+            <a href="/api/backup" class="btn btn-primary">📥 Descargar Backup</a>
+            <form method="POST" action="/api/backup/restore" enctype="multipart/form-data" style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+                <input type="file" name="file" accept=".json" class="form-input" required style="max-width:300px">
+                <button type="submit" class="btn btn-warning" onclick="return confirm('Esto reemplazará TODOS los datos actuales. ¿Continuar?')">⬆️ Restaurar</button>
+            </form>
+        </div>
+    </div>
+</div>
 {% endblock %}

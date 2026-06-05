@@ -541,6 +541,17 @@ body {
     background: #1d4ed8;
 }
 
+.btn-warning {
+    background: #d97706;
+    color: #fff;
+    border-color: #d97706;
+}
+
+.btn-warning:hover {
+    background: #b45309;
+    border-color: #b45309;
+}
+
 .btn-danger {
     border-color: #7f1d1d;
     color: #fca5a5;
