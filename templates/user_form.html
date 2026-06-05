@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="noc-header">
+    <h1>{% if user and user.id %}Editar Usuario{% else %}Nuevo Usuario{% endif %}</h1>
+</div>
+
+<div class="card">
+    <form method="POST" class="form">
+        <div class="form-group">
+            <label>Usuario</label>
+            <input type="text" name="username" value="{{ user.username if user and user.id else '' }}" placeholder="nombre_usuario" {% if user and user.id %}readonly{% endif %} required>
+        </div>
+        <div class="form-group">
+            <label>Contraseña</label>
+            <input type="password" name="password" placeholder="{% if user and user.id %}Dejar vacío para no cambiar{% else %}Contraseña{% endif %}">
+        </div>
+        <div class="form-group">
+            <label>Rol</label>
+            <select name="role">
+                <option value="admin" {% if user and user.role == 'admin' %}selected{% endif %}>Admin</option>
+                <option value="operator" {% if user and user.role == 'operator' %}selected{% endif %}>Operator</option>
+                <option value="readonly" {% if not user or user.role == 'readonly' %}selected{% endif %}>Read Only</option>
+            </select>
+        </div>
+        {% if user and user.id %}
+        <div class="form-group">
+            <label>
+                <input type="checkbox" name="is_active" {% if user.is_active %}checked{% endif %}>
+                Activo
+            </label>
+        </div>
+        {% endif %}
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Guardar</button>
+            <a href="/users" class="btn">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

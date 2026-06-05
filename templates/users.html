@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="noc-header">
+    <h1>Gestión de Usuarios</h1>
+    <p class="noc-subtitle">Administra los usuarios del sistema</p>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <span>{{ users|length }} usuario(s)</span>
+        <a href="/users/new" class="btn btn-primary">+ Nuevo Usuario</a>
+    </div>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Usuario</th>
+                <th>Rol</th>
+                <th>Activo</th>
+                <th>Creado</th>
+                <th>Último acceso</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in users %}
+            <tr>
+                <td>{{ u.id }}</td>
+                <td>{{ u.username }}</td>
+                <td><span class="user-role {{ u.role }}">{{ u.role }}</span></td>
+                <td>{% if u.is_active %}✅{% else %}❌{% endif %}</td>
+                <td>{{ u.created_at[:10] if u.created_at else 'N/A' }}</td>
+                <td>{{ u.last_login[:16] if u.last_login else 'Nunca' }}</td>
+                <td>
+                    <a href="/users/{{ u.id }}/edit" class="btn-sm">Editar</a>
+                    {% if u.username != 'admin' %}
+                    <form method="POST" action="/users/{{ u.id }}/delete" style="display:inline" onsubmit="return confirm('¿Eliminar usuario {{ u.username }}?')">
+                        <button type="submit" class="btn-sm btn-danger">Eliminar</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" class="empty-state">No hay usuarios</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

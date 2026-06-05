@@ -32,3 +32,20 @@ class AuthService:
     @staticmethod
     def get_user_by_id(uid: int) -> Optional[dict]:
         return user_repository.get_by_id(uid)
+
+    @staticmethod
+    def get_all_users() -> list[dict]:
+        return user_repository.get_all()
+
+    @staticmethod
+    def create_user(username: str, password: str, role: str = "readonly") -> dict:
+        pw_hash = generate_password_hash(password)
+        return user_repository.create(username=username, password_hash=pw_hash, role=role)
+
+    @staticmethod
+    def update_user(uid: int, **data) -> Optional[dict]:
+        return user_repository.update(uid, **data)
+
+    @staticmethod
+    def delete_user(uid: int) -> bool:
+        return user_repository.delete(uid)
