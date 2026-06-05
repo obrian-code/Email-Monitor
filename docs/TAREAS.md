@@ -165,13 +165,13 @@ Plataforma completa de monitoreo y administración de correos IMAP.
 
 ---
 
-## 🔄 Fase 11 — Seguridad y pulido
+## ✅ Fase 11 — Seguridad y pulido
 
-- [ ] Páginas de error personalizadas (404, 500, 403)
-- [ ] Límite de intentos de login (rate limiting)
-- [ ] CSRF protection en formularios
-- [ ] Prueba de webhook manual desde el dashboard
-- [ ] Endpoint de health check (`/health` HTTP 200)
+- [x] Páginas de error personalizadas (404, 500, 403)
+- [x] Límite de intentos de login (rate limiting: 5 intentos / 5 min por IP)
+- [x] CSRF protection en formularios (`@csrf_required` en todas las rutas POST)
+- [x] Prueba de webhook manual desde el dashboard
+- [x] Endpoint de health check (`GET /health` → `{"status": "ok"}`)
 
 ---
 
