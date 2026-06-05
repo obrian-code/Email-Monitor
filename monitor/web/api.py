@@ -9,6 +9,7 @@ from monitor.database.repositories import bounce_repository
 from monitor.database.repositories import alert_repository
 from monitor.database.repositories import health_repository
 from monitor.services.monitor_service import EmailMonitorService
+from monitor.services.account_service import AccountService
 
 api = Blueprint("api", __name__, url_prefix="/api")
 
@@ -42,6 +43,19 @@ def stats():
 @api.route("/accounts")
 def accounts():
     return jsonify(account_repository.get_all())
+
+
+@api.route("/accounts/test", methods=["POST"])
+def test_account():
+    data = request.get_json() or {}
+    result = AccountService.test_connection(
+        server=data.get("server", "imap.gmail.com"),
+        port=int(data.get("port", 993)),
+        user=data.get("user", ""),
+        password=data.get("password", ""),
+        ssl=data.get("ssl", True),
+    )
+    return jsonify(result)
 
 
 @api.route("/emails")

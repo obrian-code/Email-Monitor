@@ -40,12 +40,55 @@
                 </label>
             </div>
             <div class="form-actions">
+                <button type="button" onclick="testConnection()" class="btn btn-secondary" id="test-btn">🔍 Probar conexión</button>
                 <button type="submit" class="btn btn-primary">
                     {% if account %}Guardar cambios{% else %}Crear cuenta{% endif %}
                 </button>
                 <a href="/accounts" class="btn">Cancelar</a>
             </div>
+            <div id="test-result" style="margin-top:12px;display:none"></div>
         </form>
     </div>
 </div>
+
+<script>
+async function testConnection() {
+    const btn = document.getElementById('test-btn');
+    const result = document.getElementById('test-result');
+    btn.disabled = true;
+    btn.textContent = '⏳ Probando...';
+    result.style.display = 'none';
+
+    const data = {
+        server: document.querySelector('[name="server"]').value || 'imap.gmail.com',
+        port: parseInt(document.querySelector('[name="port"]').value) || 993,
+        user: document.querySelector('[name="user"]').value,
+        password: document.querySelector('[name="password"]').value,
+    };
+
+    try {
+        const res = await fetch('/api/accounts/test', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(data),
+        });
+        const json = await res.json();
+        result.style.display = 'block';
+        if (json.success) {
+            result.className = 'flash flash-success';
+            result.innerHTML = '✅ Conexión exitosa (' + json.latency_ms + 'ms)';
+        } else {
+            result.className = 'flash flash-danger';
+            result.textContent = '❌ ' + (json.error || 'Error de conexión');
+        }
+    } catch (e) {
+        result.style.display = 'block';
+        result.className = 'flash flash-danger';
+        result.textContent = '❌ Error: ' + e;
+    } finally {
+        btn.disabled = false;
+        btn.textContent = '🔍 Probar conexión';
+    }
+}
+</script>
 {% endblock %}
