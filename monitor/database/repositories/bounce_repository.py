@@ -66,12 +66,4 @@ def save(uid: str, account_id: int, sender: str, recipient: str = "",
         session.close()
 
 
-def count() -> int:
-    session = get_session()
-    try:
-        return session.query(Bounce).count()
-    except Exception as e:
-        logger.error("Error counting bounces: %s", e)
-        return 0
-    finally:
-        session.close()
+
