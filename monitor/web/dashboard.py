@@ -90,3 +90,19 @@ def bounces():
         search=search or None,
     )
     return render_template("bounces.html", bounces=bounce_list, search=search)
+
+
+@dashboard.route("/notifications")
+@login_required
+def notifications():
+    type_filter = request.args.get("type", "")
+    monitor = EmailMonitorService()
+    state = monitor.get_state()
+    all_notifications = state.get("notifications", [])
+
+    if type_filter:
+        filtered = [n for n in all_notifications if n.get("type", "").lower() == type_filter.lower()]
+    else:
+        filtered = all_notifications
+
+    return render_template("notifications.html", notifications=filtered, current_type=type_filter)

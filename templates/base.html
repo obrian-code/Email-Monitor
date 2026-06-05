@@ -27,6 +27,7 @@
                     Alertas
                     <span class="badge" id="alert-badge">0</span>
                 </a>
+                <a href="/notifications" class="nav-item">Notificaciones</a>
                 <a href="/health" class="nav-item">Salud</a>
                 {% if current_user and current_user.role in ('admin', 'operator') %}
                 <a href="/filters" class="nav-item">Filtros</a>

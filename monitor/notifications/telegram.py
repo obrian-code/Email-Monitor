@@ -71,3 +71,4 @@ def notify(email_data: dict, account: dict, category: str) -> None:
     ok = send_telegram_message(message)
     if not ok and category in ("critical", "bounce"):
         _fallback_email(f"{category}: {subject}", f"Cuenta: {account['user']}\nDe: {sender}\nAsunto: {subject}")
+    return ok

@@ -17,8 +17,7 @@ from monitor.database.repositories import filter_repository
 from monitor.database.repositories import health_repository
 from monitor.email.client import EmailClient
 from monitor.email.classifier import classify_email
-from monitor.notifications.telegram import notify
-from monitor.notifications.email_notifier import send_alert as send_email_alert
+from monitor.notifications.telegram import notify, send_telegram_message
 
 logger = logging.getLogger(__name__)
 
@@ -62,6 +61,7 @@ class EmailMonitorService:
                 "started_at": None,
             },
             "logs": [],
+            "notifications": [],
         }
         self.MAX_LOGS = 200
 
@@ -101,6 +101,19 @@ class EmailMonitorService:
             if len(self.state["logs"]) > self.MAX_LOGS:
                 self.state["logs"] = self.state["logs"][-self.MAX_LOGS:]
 
+    def push_notification(self, notification_type: str, account: str, message: str, status: str = "sent") -> None:
+        with self._data_lock:
+            entry = {
+                "time": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                "type": notification_type,
+                "account": account,
+                "message": message,
+                "status": status,
+            }
+            self.state["notifications"].append(entry)
+            if len(self.state["notifications"]) > self.MAX_LOGS:
+                self.state["notifications"] = self.state["notifications"][-self.MAX_LOGS:]
+
     def get_status(self) -> dict:
         with self._data_lock:
             return {
@@ -120,7 +133,6 @@ class EmailMonitorService:
         clients: dict[str, EmailClient] = {}
         last_retry: dict[str, float] = {}
         retry_count: dict[str, int] = {}
-        last_email_alert: dict[str, float] = {}
 
         logger.info("Monitor loop started")
 
@@ -173,10 +185,9 @@ class EmailMonitorService:
                         logger.error("Connection failed for %s: %s", user, e)
                         alert_repository.create("ERROR", f"Connection failed: {user} - {e}", user)
                         health_repository.log(acc["id"], "error", error_message=str(e))
-                        now = time.time()
-                        if now - last_email_alert.get(user, 0.0) > 300:
-                            last_email_alert[user] = now
-                            send_email_alert(f"Connection failed: {user}", f"Could not connect to {user} - {e}", "ERROR")
+                        msg = f"⚠️ Fallo de conexion: {user}\n{str(e)}"
+                        ok = send_telegram_message(msg)
+                        self.push_notification("error", user, f"Connection failed: {e}", "sent" if ok else "failed")
                         continue
 
                 try:
@@ -233,7 +244,8 @@ class EmailMonitorService:
                                 self.state["accounts"][user].get("emails_today", 0) + 1
 
                         logger.info("Detected [%s]: %s", category, email_data.get("subject", ""))
-                        notify(email_data, acc, category)
+                        ok = notify(email_data, acc, category)
+                        self.push_notification(category, user, f"{email_data.get('subject', '')}", "sent" if ok else "failed")
 
                 except (imaplib.IMAP4.abort, ConnectionError, OSError) as e:
                     logger.warning("Connection lost with %s: %s", user, e)
@@ -243,10 +255,9 @@ class EmailMonitorService:
                     retry_count[user] = min(retry_count.get(user, 0) + 1, 10)
                     last_retry[user] = time.time()
                     alert_repository.create("WARNING", f"Connection lost: {user}", user)
-                    now = time.time()
-                    if now - last_email_alert.get(user, 0.0) > 300:
-                        last_email_alert[user] = now
-                        send_email_alert(f"Connection lost: {user}", f"Lost connection to {user} - {e}", "WARNING")
+                    msg = f"⚠️ Conexion perdida: {user}\n{str(e)}"
+                    ok = send_telegram_message(msg)
+                    self.push_notification("warning", user, f"Connection lost: {e}", "sent" if ok else "failed")
                 except Exception as e:
                     logger.error("Error checking %s: %s", user, e)
                     clients.pop(user, None)
@@ -255,10 +266,9 @@ class EmailMonitorService:
                         self.state["accounts"][user]["error"] = str(e)
                     retry_count[user] = min(retry_count.get(user, 0) + 1, 10)
                     last_retry[user] = time.time()
-                    now = time.time()
-                    if now - last_email_alert.get(user, 0.0) > 300:
-                        last_email_alert[user] = now
-                        send_email_alert(f"Unexpected error: {user}", f"Error processing {user} - {e}", "ERROR")
+                    msg = f"🚨 Error inesperado: {user}\n{str(e)}"
+                    ok = send_telegram_message(msg)
+                    self.push_notification("error", user, f"Unexpected error: {e}", "sent" if ok else "failed")
 
             self._stop_event.wait(Config.CHECK_INTERVAL)
 

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="noc-header">
+    <h1>Notificaciones del Bot</h1>
+    <p class="noc-subtitle">Historial de mensajes enviados por Telegram</p>
+</div>
+
+<div class="filter-bar">
+    <a href="/notifications" class="filter-btn {% if not current_type %}active{% endif %}">Todas</a>
+    <a href="/notifications?type=critical" class="filter-btn {% if current_type == 'critical' %}active{% endif %}">Criticas</a>
+    <a href="/notifications?type=high" class="filter-btn {% if current_type == 'high' %}active{% endif %}">Altas</a>
+    <a href="/notifications?type=client" class="filter-btn {% if current_type == 'client' %}active{% endif %}">Clientes</a>
+    <a href="/notifications?type=bounce" class="filter-btn {% if current_type == 'bounce' %}active{% endif %}">Rebotes</a>
+    <a href="/notifications?type=error" class="filter-btn {% if current_type == 'error' %}active{% endif %}">Errores</a>
+    <a href="/notifications?type=warning" class="filter-btn {% if current_type == 'warning' %}active{% endif %}">Advertencias</a>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <span>Ultimas {{ notifications|length }} notificaciones</span>
+    </div>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Hora</th>
+                <th>Tipo</th>
+                <th>Cuenta</th>
+                <th>Mensaje</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for n in notifications %}
+            <tr>
+                <td class="cell-time">{{ n.time }}</td>
+                <td>
+                    <span class="category-badge category-{{ n.type }}">
+                        {% if n.type == 'critical' %}🚨{% elif n.type == 'high' %}💰{% elif n.type == 'client' %}🧑‍💼{% elif n.type == 'bounce' %}🚫{% elif n.type == 'error' %}❌{% elif n.type == 'warning' %}⚠️{% else %}📩{% endif %}
+                        {{ n.type }}
+                    </span>
+                </td>
+                <td>{{ n.account }}</td>
+                <td class="cell-msg">{{ n.message }}</td>
+                <td>
+                    {% if n.status == 'sent' %}
+                    <span class="status-ok">✅ Enviado</span>
+                    {% else %}
+                    <span class="status-fail">❌ Fallo</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" class="empty-state">No hay notificaciones aun</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
