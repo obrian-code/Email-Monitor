@@ -49,6 +49,7 @@
                     <span class="bot-dot" id="bot-dot"></span>
                     <span id="bot-label">Verificando...</span>
                 </div>
+                <button class="theme-toggle" onclick="toggleTheme()" id="theme-btn" title="Cambiar tema">🌙</button>
             </div>
         </aside>
 
@@ -65,6 +66,26 @@
     </div>
 
     <script>
+        function toggleTheme() {
+            const html = document.documentElement;
+            const btn = document.getElementById('theme-btn');
+            if (html.getAttribute('data-theme') === 'light') {
+                html.removeAttribute('data-theme');
+                btn.textContent = '🌙';
+                localStorage.setItem('theme', 'dark');
+            } else {
+                html.setAttribute('data-theme', 'light');
+                btn.textContent = '☀️';
+                localStorage.setItem('theme', 'light');
+            }
+        }
+        (function() {
+            if (localStorage.getItem('theme') === 'light') {
+                document.documentElement.setAttribute('data-theme', 'light');
+                document.getElementById('theme-btn').textContent = '☀️';
+            }
+        })();
+
         async function checkBotStatus() {
             try {
                 const res = await fetch('/api/bot/status');

@@ -1,3 +1,33 @@
+:root {
+    --bg-body: #0c0f1c;
+    --bg-sidebar: #111827;
+    --bg-card: var(--bg-card);
+    --bg-input: var(--bg-input);
+    --border: var(--border);
+    --text: #e2e8f0;
+    --text-muted: #94a3b8;
+    --text-dim: #64748b;
+    --accent: var(--accent);
+    --accent-hover: #ff6b81;
+    --success: #22c55e;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --info: #3b82f6;
+}
+
+[data-theme="light"] {
+    --bg-body: #f1f5f9;
+    --bg-sidebar: #ffffff;
+    --bg-card: #ffffff;
+    --bg-input: #e2e8f0;
+    --border: #cbd5e1;
+    --text: var(--bg-input);
+    --text-muted: #475569;
+    --text-dim: #94a3b8;
+    --accent: #dc2626;
+    --accent-hover: #b91c1c;
+}
+
 * {
     margin: 0;
     padding: 0;
@@ -6,8 +36,8 @@
 
 body {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background: #0c0f1c;
-    color: #e2e8f0;
+    background: var(--bg-body);
+    color: var(--text);
     min-height: 100vh;
 }
 
@@ -19,8 +49,8 @@ body {
 /* ── Sidebar ── */
 .sidebar {
     width: 240px;
-    background: #111827;
-    border-right: 1px solid #1f2937;
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border);
     display: flex;
     flex-direction: column;
     position: sticky;
@@ -33,7 +63,7 @@ body {
     align-items: center;
     gap: 0.75rem;
     padding: 1.5rem 1.25rem;
-    border-bottom: 1px solid #1f2937;
+    border-bottom: 1px solid var(--border);
 }
 
 .brand-icon {
@@ -72,7 +102,7 @@ body {
 }
 
 .nav-item:hover {
-    background: #1e293b;
+    background: var(--bg-input);
     color: #e2e8f0;
 }
 
@@ -88,15 +118,37 @@ body {
 
 .sidebar-footer {
     padding: 1rem 1.25rem;
-    border-top: 1px solid #1f2937;
+    border-top: 1px solid var(--border);
+}
+
+.sidebar-footer {
+    margin-top: auto;
+}
+
+.theme-toggle {
+    width: 100%;
+    background: none;
+    border: none;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 0.6rem 1.25rem;
+    cursor: pointer;
+    font-size: 1rem;
+    text-align: center;
+}
+
+.theme-toggle:hover {
+    background: var(--bg-input);
+    color: var(--text);
 }
 
 .bot-indicator {
     display: flex;
     align-items: center;
     gap: 0.5rem;
+    padding: 0.75rem 1.25rem;
     font-size: 0.8rem;
-    color: #64748b;
+    color: var(--text-dim);
 }
 
 .bot-dot {
@@ -152,7 +204,7 @@ body {
 
 .noc-card {
     background: #111827;
-    border: 1px solid #1f2937;
+    border: 1px solid var(--border);
     border-radius: 12px;
     padding: 1.25rem;
     transition: border-color 0.2s;
@@ -198,7 +250,7 @@ body {
 /* ── Regular Cards ── */
 .card {
     background: #111827;
-    border: 1px solid #1f2937;
+    border: 1px solid var(--border);
     border-radius: 12px;
     margin-bottom: 1.5rem;
     overflow: hidden;
@@ -210,7 +262,7 @@ body {
     color: #94a3b8;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    border-bottom: 1px solid #1f2937;
+    border-bottom: 1px solid var(--border);
 }
 
 .card-body {
@@ -219,7 +271,7 @@ body {
 
 .card-footer {
     padding: 0.75rem 1.25rem;
-    border-top: 1px solid #1f2937;
+    border-top: 1px solid var(--border);
 }
 
 /* ── Account List (NOC) ── */
@@ -329,7 +381,7 @@ body {
     font-weight: 600;
     text-transform: uppercase;
     font-size: 0.75rem;
-    border-bottom: 1px solid #1f2937;
+    border-bottom: 1px solid var(--border);
 }
 
 .table td {
@@ -363,10 +415,10 @@ body {
 
 .tag-ok { background: #052e16; color: #4ade80; }
 .tag-error { background: #450a0a; color: #f87171; }
-.tag-stop { background: #1e293b; color: #64748b; }
+.tag-stop { background: var(--bg-input); color: #64748b; }
 .tag-info { background: #0c4a6e; color: #7dd3fc; }
 .tag-warning { background: #451a03; color: #fbbf24; }
-.tag-debug { background: #1e293b; color: #64748b; }
+.tag-debug { background: var(--bg-input); color: #64748b; }
 .tag-success { background: #052e16; color: #4ade80; }
 
 .cat-badge {
@@ -380,7 +432,7 @@ body {
 .cat-critical { background: #7f1d1d; color: #fca5a5; }
 .cat-high { background: #713f12; color: #fcd34d; }
 .cat-client { background: #1e3a5f; color: #93c5fd; }
-.cat-normal { background: #1e293b; color: #94a3b8; }
+.cat-normal { background: var(--bg-input); color: #94a3b8; }
 .cat-bounce { background: #7f1d1d; color: #fca5a5; }
 
 /* ── Category Bars ── */
@@ -407,7 +459,7 @@ body {
 .cat-bar-track {
     flex: 1;
     height: 20px;
-    background: #1f2937;
+    background: var(--border);
     border-radius: 4px;
     overflow: hidden;
 }
@@ -465,7 +517,7 @@ body {
     padding: 0.4rem 1rem;
     border: 1px solid #334155;
     border-radius: 6px;
-    background: #1e293b;
+    background: var(--bg-input);
     color: #94a3b8;
     text-decoration: none;
     font-size: 0.85rem;
@@ -530,7 +582,7 @@ body {
 .filter-section {
     margin-bottom: 1.5rem;
     padding-bottom: 1.5rem;
-    border-bottom: 1px solid #1f2937;
+    border-bottom: 1px solid var(--border);
 }
 
 .filter-section:last-child {
@@ -613,7 +665,7 @@ body {
     gap: 0.75rem;
     padding-top: 1rem;
     margin-top: 1rem;
-    border-top: 1px solid #1f2937;
+    border-top: 1px solid var(--border);
 }
 
 .checkbox-label {
@@ -654,7 +706,7 @@ body {
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
-    background: #1e293b;
+    background: var(--bg-input);
     border: 1px solid #334155;
     padding: 0.2rem 0.5rem;
     border-radius: 4px;
@@ -709,7 +761,7 @@ body {
     gap: 2px;
     margin-bottom: 0.75rem;
     padding-bottom: 0.75rem;
-    border-bottom: 1px solid #1f2937;
+    border-bottom: 1px solid var(--border);
 }
 
 .user-role {
@@ -757,7 +809,7 @@ body {
 
 .login-card {
     background: #111827;
-    border: 1px solid #1f2937;
+    border: 1px solid var(--border);
     border-radius: 12px;
     padding: 2.5rem 2rem;
     text-align: center;
@@ -790,7 +842,7 @@ body {
     color: #475569;
     margin-top: 1.5rem;
     padding-top: 1rem;
-    border-top: 1px solid #1f2937;
+    border-top: 1px solid var(--border);
 }
 
 .flash {
