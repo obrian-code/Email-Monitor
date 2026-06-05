@@ -35,7 +35,7 @@
                     <td>{{ b.account_email or '-' }}</td>
                     <td>{{ b.sender }}</td>
                     <td>{{ b.subject }}</td>
-                    <td>{{ b.detected_at }}</td>
+                    <td><span class="format-date" data-utc="{{ b.detected_at or '' }}">{{ b.detected_at }}</span></td>
                 </tr>
                 {% endfor %}
             </tbody>

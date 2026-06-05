@@ -29,7 +29,7 @@
                 <td>{{ u.username }}</td>
                 <td><span class="user-role {{ u.role }}">{{ u.role }}</span></td>
                 <td>{% if u.is_active %}✅{% else %}❌{% endif %}</td>
-                <td>{{ u.created_at[:10] if u.created_at else 'N/A' }}</td>
+                <td><span class="format-date" data-utc="{{ u.created_at or '' }}">{{ u.created_at[:10] if u.created_at else 'N/A' }}</span></td>
                 <td>{{ u.last_login[:16] if u.last_login else 'Nunca' }}</td>
                 <td>
                     <a href="/users/{{ u.id }}/edit" class="btn-sm">Editar</a>

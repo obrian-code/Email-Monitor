@@ -76,7 +76,7 @@
             <tbody>
                 {% for e in emails %}
                 <tr class="email-row {% if preview_email and preview_email.id == e.id %}active{% endif %}" onclick="window.location='?page={{ page }}&preview={{ e.id }}{% if account_id %}&account_id={{ account_id }}{% endif %}{% if category %}&category={{ category }}{% endif %}{% if search %}&search={{ search }}{% endif %}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}'">
-                    <td>{{ (e.received_at or e.processed_at or '-')[:19] if e.received_at else '-' }}</td>
+                    <td><span class="format-date" data-utc="{{ e.received_at or e.processed_at or '' }}">{{ (e.received_at or e.processed_at or '-')[:19] if e.received_at else '-' }}</span></td>
                     <td>{{ e.account_email or '-' }}</td>
                     <td>{{ e.sender }}</td>
                     <td>{{ e.subject }}</td>

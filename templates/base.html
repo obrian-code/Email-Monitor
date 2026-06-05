@@ -106,6 +106,18 @@
         setInterval(checkBotStatus, 5000);
         checkBotStatus();
 
+        function formatDates() {
+            document.querySelectorAll('.format-date').forEach(el => {
+                const raw = el.getAttribute('data-utc') || el.textContent.trim();
+                if (!raw) return;
+                try {
+                    const d = new Date(raw.replace(' ', 'T') + 'Z');
+                    if (!isNaN(d)) el.textContent = d.toLocaleString();
+                } catch(e) {}
+            });
+        }
+        document.addEventListener('DOMContentLoaded', formatDates);
+
         async function updateAlertBadge() {
             try {
                 const res = await fetch('/api/alerts?unresolved=1');

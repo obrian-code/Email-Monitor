@@ -31,6 +31,7 @@ SETTINGS_FIELDS = [
     ("smtp_password", "Contraseña SMTP", "password", ""),
     ("alert_email_to", "Email para alertas", "text", ""),
     ("webhook_urls", "URLs de Webhook (separadas por coma)", "text", ""),
+    ("date_format", "Formato de fecha (locale = auto, o %d/%m/%Y %H:%M)", "text", "locale"),
 ]
 
 

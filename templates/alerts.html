@@ -20,7 +20,7 @@
                 <span class="alert-level tag tag-{{ a.level.lower() }}">{{ a.level }}</span>
                 <span class="alert-msg">{{ a.message }}</span>
                 <span class="alert-account">{{ a.account }}</span>
-                <span class="alert-time">{{ a.created_at }}</span>
+                <span class="alert-time format-date" data-utc="{{ a.created_at or '' }}">{{ a.created_at }}</span>
                 {% if not a.resolved %}
                 <form method="POST" action="/alerts/{{ a.id }}/resolve" style="display:inline">
                     <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">

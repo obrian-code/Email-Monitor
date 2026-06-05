@@ -22,7 +22,7 @@
             <tbody>
                 {% for e in entries %}
                 <tr>
-                    <td class="cell-time" style="white-space:nowrap">{{ e.created_at[:19] if e.created_at else '' }}</td>
+                    <td><span class="format-date" data-utc="{{ e.created_at or '' }}">{{ e.created_at[:19] if e.created_at else '' }}</span></td>
                     <td>{{ e.username }}</td>
                     <td><span class="tag tag-{{ 'ok' if e.action in ('create','resolve') else 'warn' if e.action == 'update' else 'danger' }}">{{ e.action }}</span></td>
                     <td>{{ e.resource }}{% if e.resource_id %} #{{ e.resource_id }}{% endif %}</td>

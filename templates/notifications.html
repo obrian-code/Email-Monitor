@@ -205,7 +205,7 @@ async function retryFailed() {
                 <div class="notif-body">
                     <p class="notif-msg">{{ n.message }}</p>
                     <div class="notif-meta">
-                        <span>🕐 {{ n.time }}</span>
+                        <span>🕐 <span class="format-date" data-utc="{{ n.time }}">{{ n.time }}</span></span>
                         {% if n.account %}<span>📋 {{ n.account }}</span>{% endif %}
                         <span>🏷️ {{ n.type }}</span>
                     </div>
