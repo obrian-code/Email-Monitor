@@ -2,6 +2,9 @@
 {% block content %}
 <div class="page-header">
     <h1>📨 Correos recibidos</h1>
+    <div class="header-actions">
+        <a href="/api/emails/export" class="btn btn-sm">📥 Exportar CSV</a>
+    </div>
     <form method="GET" class="search-form">
         <input type="text" name="search" class="form-input" placeholder="Buscar..."
                value="{{ search }}">

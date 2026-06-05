@@ -1,4 +1,7 @@
-from flask import Blueprint, request, jsonify, session
+import csv
+import io
+
+from flask import Blueprint, request, jsonify, session, Response
 from monitor.auth.decorators import api_login_required, api_role_required
 from monitor.database.repositories import account_repository
 from monitor.database.repositories import email_repository
@@ -83,3 +86,36 @@ def bot_stop():
     monitor = EmailMonitorService()
     monitor.stop()
     return jsonify({"status": "stopped", "running": monitor.is_running()})
+
+
+def _csv_response(rows: list[dict], filename: str) -> Response:
+    output = io.StringIO()
+    if rows:
+        writer = csv.DictWriter(output, fieldnames=rows[0].keys())
+        writer.writeheader()
+        writer.writerows(rows)
+    data = output.getvalue()
+    output.close()
+    return Response(
+        data,
+        mimetype="text/csv",
+        headers={"Content-Disposition": f"attachment; filename={filename}"},
+    )
+
+
+@api.route("/emails/export")
+def export_emails():
+    rows = email_repository.get_all(limit=10000)
+    return _csv_response(rows, "emails.csv")
+
+
+@api.route("/bounces/export")
+def export_bounces():
+    rows = bounce_repository.get_all(limit=10000)
+    return _csv_response(rows, "bounces.csv")
+
+
+@api.route("/alerts/export")
+def export_alerts():
+    rows = alert_repository.get_all(limit=10000)
+    return _csv_response(rows, "alerts.csv")

@@ -2,9 +2,12 @@
 {% block content %}
 <div class="page-header">
     <h1>⚠️ Centro de alertas</h1>
-    <a href="/alerts?unresolved={% if unresolved_only %}0{% else %}1{% endif %}" class="btn">
-        {% if unresolved_only %}Mostrar todas{% else %}Solo sin resolver{% endif %}
-    </a>
+    <div class="header-actions">
+        <a href="/api/alerts/export" class="btn btn-sm">📥 Exportar CSV</a>
+        <a href="/alerts?unresolved={% if unresolved_only %}0{% else %}1{% endif %}" class="btn btn-sm">
+            {% if unresolved_only %}Mostrar todas{% else %}Solo sin resolver{% endif %}
+        </a>
+    </div>
 </div>
 
 <div class="card">
