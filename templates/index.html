@@ -95,26 +95,39 @@
     </div>
 </div>
 
-<div class="card">
-    <div class="card-title">📊 Categorías</div>
-    <div class="card-body">
-        {% if stats.categories %}
-        <div class="cat-bars">
-            {% set total = stats.categories.values()|sum %}
-            {% for cat, count in stats.categories.items()|sort(attribute='1', reverse=True) %}
-            {% set pct = (count / total * 100)|round %}
-            <div class="cat-bar-row">
-                <span class="cat-bar-label">{{ cat }}</span>
-                <div class="cat-bar-track">
-                    <div class="cat-bar-fill cat-fill-{{ cat }}" style="width: {{ pct }}%"></div>
+<div class="row">
+    <div class="col-2">
+        <div class="card">
+            <div class="card-title">📊 Categorías</div>
+            <div class="card-body">
+                {% if stats.categories %}
+                <div class="cat-bars">
+                    {% set total = stats.categories.values()|sum %}
+                    {% for cat, count in stats.categories.items()|sort(attribute='1', reverse=True) %}
+                    {% set pct = (count / total * 100)|round %}
+                    <div class="cat-bar-row">
+                        <span class="cat-bar-label">{{ cat }}</span>
+                        <div class="cat-bar-track">
+                            <div class="cat-bar-fill cat-fill-{{ cat }}" style="width: {{ pct }}%"></div>
+                        </div>
+                        <span class="cat-bar-count">{{ count }}</span>
+                    </div>
+                    {% endfor %}
                 </div>
-                <span class="cat-bar-count">{{ count }}</span>
+                {% else %}
+                <p class="empty">Sin datos aún</p>
+                {% endif %}
             </div>
-            {% endfor %}
         </div>
-        {% else %}
-        <p class="empty">Sin datos aún</p>
-        {% endif %}
+    </div>
+    <div class="col-2">
+        <div class="card">
+            <div class="card-title">📈 Tendencia (últimos 30 días)</div>
+            <div class="card-body">
+                <canvas id="trendChart" height="180"></canvas>
+                <p class="empty" id="trend-empty" style="display:none">Sin datos aún</p>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -147,6 +160,7 @@
 {% endblock %}
 
 {% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 <script>
     function updateTimestamp() {
         const now = new Date();
@@ -167,5 +181,41 @@
         } catch (e) {}
     }
     setInterval(refreshStats, 10000);
+
+    async function loadTrend() {
+        try {
+            const res = await fetch('/api/trends');
+            const data = await res.json();
+            if (!data.daily || data.daily.length === 0) {
+                document.getElementById('trend-empty').style.display = '';
+                return;
+            }
+            const ctx = document.getElementById('trendChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.daily.map(d => d.date.slice(5)),
+                    datasets: [{
+                        label: 'Correos',
+                        data: data.daily.map(d => d.total),
+                        borderColor: '#e94560',
+                        backgroundColor: 'rgba(233,69,96,0.1)',
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 3,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { ticks: { color: '#888', maxTicksLimit: 10 } },
+                        y: { ticks: { color: '#888', beginAtZero: true } }
+                    }
+                }
+            });
+        } catch (e) { console.error(e); }
+    }
+    loadTrend();
 </script>
 {% endblock %}

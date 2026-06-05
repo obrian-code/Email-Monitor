@@ -104,6 +104,30 @@ def exists(uid: str, account_id: int) -> bool:
         session.close()
 
 
+def get_daily_counts(days: int = 14) -> list[dict]:
+    session = get_session()
+    try:
+        from sqlalchemy import cast, Date
+        rows = (
+            session.query(
+                cast(Email.received_at, Date).label("day"),
+                func.count(Email.id).label("total"),
+            )
+            .filter(Email.received_at != None)
+            .group_by(cast(Email.received_at, Date))
+            .order_by(cast(Email.received_at, Date).desc())
+            .limit(days)
+            .all()
+        )
+        rows.reverse()
+        return [{"date": str(r.day), "total": r.total} for r in rows]
+    except Exception as e:
+        logger.error("Error getting daily counts: %s", e)
+        return []
+    finally:
+        session.close()
+
+
 def get_categories_count() -> dict[str, int]:
     session = get_session()
     try:

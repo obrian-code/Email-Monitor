@@ -19,6 +19,13 @@ def check_api_auth():
         return jsonify({"error": "authentication_required"}), 401
 
 
+@api.route("/trends")
+def trends():
+    daily = email_repository.get_daily_counts(30)
+    categories = email_repository.get_categories_count()
+    return jsonify({"daily": daily, "categories": categories})
+
+
 @api.route("/stats")
 def stats():
     return jsonify({
