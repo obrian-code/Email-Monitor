@@ -1,0 +1,58 @@
+{
+  "bounce": [
+    { "field": "subject", "value": "mail delivery failed" },
+    { "field": "subject", "value": "undelivered" },
+    { "field": "subject", "value": "delivery failure" },
+    { "field": "subject", "value": "returned mail" },
+    { "field": "subject", "value": "bounce" },
+    { "field": "subject", "value": "rechazado" },
+    { "field": "subject", "value": "no entregado" },
+    { "field": "from", "value": "mailer-daemon" },
+    { "field": "from", "value": "postmaster" }
+  ],
+  "ignore": [
+    { "field": "subject", "value": "spam" },
+    { "field": "subject", "value": "promocion" },
+    { "field": "subject", "value": "newsletter" },
+    { "field": "subject", "value": "oferta" },
+    { "field": "subject", "value": "descuento" },
+    { "field": "subject", "value": "publicidad" },
+    { "field": "from", "value": "no-reply" },
+    { "field": "from", "value": "noreply" },
+    { "field": "from", "value": "marketing" }
+  ],
+  "critical": [
+    { "field": "subject", "value": "error" },
+    { "field": "subject", "value": "fallo" },
+    { "field": "subject", "value": "urgente" },
+    { "field": "subject", "value": "critical" },
+    { "field": "subject", "value": "rechazado" },
+    { "field": "subject", "value": "bloqueado" },
+    { "field": "subject", "value": "caida" },
+    { "field": "subject", "value": "alerta" },
+    { "field": "subject", "value": "emergencia" }
+  ],
+  "high": [
+    { "field": "subject", "value": "pago" },
+    { "field": "subject", "value": "transferencia" },
+    { "field": "subject", "value": "factura" },
+    { "field": "subject", "value": "deposito" },
+    { "field": "subject", "value": "comprobante" },
+    { "field": "subject", "value": "vencimiento" },
+    { "field": "from", "value": "banco" },
+    { "field": "from", "value": "paypal" },
+    { "field": "from", "value": "stripe" },
+    { "field": "from", "value": "notificaciones" }
+  ],
+  "client": [
+    { "field": "subject", "value": "cotizacion" },
+    { "field": "subject", "value": "consulta" },
+    { "field": "subject", "value": "interesado" },
+    { "field": "subject", "value": "compra" },
+    { "field": "subject", "value": "presupuesto" },
+    { "field": "subject", "value": "soporte" },
+    { "field": "from", "value": "cliente" },
+    { "field": "from", "value": "ventas" },
+    { "field": "from", "value": "contacto" }
+  ]
+}

@@ -1,4 +1,6 @@
+import json
 import logging
+import os
 import threading
 
 from sqlalchemy import create_engine, inspect, text
@@ -50,6 +52,90 @@ def _migrate_schema():
 def init_db():
     Base.metadata.create_all(get_engine())
     _migrate_schema()
+    import_from_json()
+
+
+def _load_json(filepath: str) -> dict | None:
+    if not os.path.exists(filepath):
+        return None
+    try:
+        with open(filepath, encoding="utf-8") as f:
+            return json.load(f)
+    except Exception as e:
+        logger.error("Error loading %s: %s", filepath, e)
+        return None
+
+
+def _get_accounts(data) -> list:
+    if isinstance(data, list):
+        return data
+    if isinstance(data, dict):
+        accts = data.get("accounts", [])
+        return accts if accts else [data]
+    return []
+
+
+def import_from_json(json_path: str | None = None) -> bool:
+    from monitor.database.models import Account, Filter
+
+    session = get_session()
+    base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+    if json_path:
+        data = _load_json(json_path)
+    else:
+        data = _load_json(os.path.join(base_dir, "emails.json"))
+
+    if not data:
+        return False
+
+    imported = False
+
+    accounts_data = _get_accounts(data)
+    if accounts_data:
+        existing_count = session.query(Account).count()
+        if existing_count == 0:
+            for acc in accounts_data:
+                password = acc.get("password") or acc.get("pass", "")
+                account = Account(
+                    name=acc.get("name", ""),
+                    user=acc["user"],
+                    password=password,
+                    server=acc.get("server", "imap.gmail.com"),
+                    port=acc.get("port", 993),
+                    ssl=acc.get("ssl", True),
+                    active=acc.get("active", True),
+                )
+                session.add(account)
+            session.commit()
+            logger.info("Imported %d accounts from JSON", len(accounts_data))
+            imported = True
+        else:
+            logger.info("Accounts already exist (%d), skipping import", existing_count)
+
+    filters_path = os.path.join(base_dir, "filters.json")
+    filters_data = _load_json(filters_path)
+    if filters_data:
+        existing_count = session.query(Filter).count()
+        if existing_count == 0:
+            count = 0
+            for category, rules in filters_data.items():
+                for rule in rules:
+                    f = Filter(
+                        category=category,
+                        field=rule["field"],
+                        value=rule["value"],
+                        enabled=True,
+                    )
+                    session.add(f)
+                    count += 1
+            session.commit()
+            logger.info("Imported %d filter rules from JSON", count)
+            imported = True
+        else:
+            logger.info("Filters already exist (%d), skipping import", existing_count)
+
+    return imported
 
 
 def close_db():

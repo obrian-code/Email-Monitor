@@ -1,6 +1,7 @@
 *.pyc
 __pycache__/
 .env
+emails.json
 email_monitor.db
 app.log
 logs/
