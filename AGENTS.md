@@ -32,7 +32,7 @@ email_monitor/
 │   │   ├── database.py        # Inicialización DB
 │   │   └── logging.py         # Logging config
 │   ├── database/
-│   │   ├── models.py          # Modelos ORM (User, Account, Email, etc.)
+│   │   ├── models.py          # Modelos ORM (User, Account, Email, Setting, etc.)
 │   │   └── repositories/      # Capa de persistencia (CRUD)
 │   ├── email/
 │   │   ├── client.py          # EmailClient (conexión IMAP)
@@ -54,22 +54,27 @@ email_monitor/
 │       ├── filters.py         # Editor de filtros
 │       ├── health.py          # Monitor de salud
 │       ├── users.py           # CRUD usuarios
+│       ├── settings.py        # Configuración del bot
 │       └── api.py             # Endpoints REST
 │
-├── templates/           # 11 templates HTML
+├── templates/           # 15 templates HTML
 │   ├── base.html        # Layout con sidebar NOC + user info
 │   ├── login.html       # Pantalla de login
 │   ├── index.html       # Dashboard principal
 │   ├── accounts.html    # Admin de cuentas
 │   ├── account_form.html
 │   ├── emails.html      # Historial de correos
-│   ├── bounces.html     # Rebotes con búsqueda
-│   ├── alerts.html      # Centro de alertas
+│   ├── bounces.html     # Rebotes con paginación y búsqueda
+│   ├── alerts.html      # Centro de alertas con paginación
 │   ├── health.html      # Monitor de salud
 │   ├── filters.html     # Editor de reglas
-│   └── logs.html        # Visor de logs
+│   ├── logs.html        # Visor de logs
+│   ├── users.html       # CRUD usuarios
+│   ├── user_form.html   # Formulario usuario
+│   ├── notifications.html # Historial de notificaciones
+│   └── settings.html    # Configuración del bot
 ├── static/
-│   └── style.css        # Tema oscuro NOC
+│   └── style.css        # Tema NOC con soporte claro/oscuro
 │
 ├── logs/                # Archivos de log rotativos
 ├── email_monitor.db     # SQLite (autogenerado)
@@ -88,7 +93,7 @@ email_monitor/
 
 ## Base de datos (SQLAlchemy ORM)
 
-Tablas: `users`, `accounts`, `emails`, `bounces`, `alerts`, `health_log`
+Tablas: `users`, `accounts`, `emails`, `bounces`, `alerts`, `health_log`, `settings`
 
 Capa ORM completa con SQLAlchemy 2.x:
 - `User` — id, username, password_hash, role (admin|operator|readonly), created_at
@@ -97,6 +102,7 @@ Capa ORM completa con SQLAlchemy 2.x:
 - `Bounce` — uid, account_id (FK), from_addr, subject, bounce_type, detected_at
 - `Alert` — level, message, account, resolved, created_at
 - `HealthLog` — account_id (FK), status, latency_ms, checked_at
+- `Setting` — key, value (configuración del bot persistente)
 
 **Configurable vía `DATABASE_URL`:**
 ```bash
@@ -111,18 +117,18 @@ Migración automática desde JSON legacy al iniciar.
 
 ## Convenciones
 - Logging con `logging` estándar
-- Estado compartido vía `main.bot_state` (dict global)
+- Estado compartido vía `EmailMonitorService._instance` (singleton)
 - `database.py` como única capa de persistencia
 - ORM con `scoped_session` para seguridad en hilos
 - Funciones sin docstrings
-- Templates Jinja2 con theme oscuro NOC
+- Templates Jinja2 con theme NOC (claro/oscuro toggle)
+- Configuración leída desde DB (tabla `settings`) con fallback a `.env`
 
 ## Archivos clave
 
 ### `app.py`
 Entrada principal. Inicia Flask + bot en background thread.
-Rutas web + API REST en un solo archivo (18 rutas, 9 endpoints API).
-Incluye login/logout, decoradores `@login_required`/`@role_required`, y `current_user` en context processor.
+Registra 10 blueprints (auth, dashboard, accounts, emails, bounces, alerts, health, filters, logs, users, settings, api).
 
 ### `worker.py`
 - `run_bot()` — loop en `threading.Thread`
@@ -140,6 +146,12 @@ Incluye login/logout, decoradores `@login_required`/`@role_required`, y `current
 ### `monitor/email/classifier.py`
 Clasifica en: `bounce`, `ignore`, `critical`, `high`, `client`, `normal`
 Usa reglas hardcodeadas por defecto + reglas configurables vía repositorio `filter_repository`.
+
+### `monitor/services/monitor_service.py`
+Singleton `EmailMonitorService`. Parámetros (CHECK_INTERVAL, IMAP_TIMEOUT, RETRY_INTERVAL, etc.) se leen desde la tabla `settings` con fallback a `Config`.
+
+### `monitor/notifications/telegram.py`
+Lee token y chat_id desde la tabla `settings` con fallback a variables de entorno.
 
 ## Problemas conocidos (resueltos)
 - ✅ Token de Telegram ya no se loggea
@@ -162,15 +174,39 @@ Usa reglas hardcodeadas por defecto + reglas configurables vía repositorio `fil
 | `/accounts/new` | Crear cuenta |
 | `/accounts/<id>/edit` | Editar cuenta |
 | `/accounts/<id>/delete` | Eliminar cuenta |
-| `/emails` | Historial con filtros |
-| `/bounces` | Rebotes con búsqueda |
-| `/alerts` | Centro de alertas |
+| `/emails` | Historial con filtros y paginación |
+| `/bounces` | Rebotes con paginación y búsqueda |
+| `/alerts` | Centro de alertas con paginación |
 | `/alerts/<id>/resolve` | Resolver alerta |
 | `/health` | Monitor de salud |
 | `/filters` | Editor de reglas |
 | `/filters/save` | Guardar reglas |
 | `/logs` | Visor de logs |
-| `/api/*` | Endpoints JSON |
+| `/users` | CRUD usuarios (solo admin) |
+| `/settings` | Configuración del bot (solo admin) |
+| `/api/*` | Endpoints REST + export CSV + backup |
+
+## Endpoints API
+
+| Ruta | Descripción |
+|------|-------------|
+| `GET /api/stats` | Estadísticas generales |
+| `GET /api/trends` | Datos para gráfico de tendencias |
+| `GET /api/accounts` | Listar cuentas |
+| `POST /api/accounts/test` | Probar conexión IMAP |
+| `GET /api/emails` | Listar correos |
+| `GET /api/emails/export` | Exportar CSV |
+| `GET /api/bounces` | Listar rebotes |
+| `GET /api/bounces/export` | Exportar CSV |
+| `GET /api/alerts` | Listar alertas |
+| `GET /api/alerts/export` | Exportar CSV |
+| `GET /api/health` | Health checks |
+| `GET /api/bot/status` | Estado del bot |
+| `POST /api/bot/start` | Iniciar bot |
+| `POST /api/bot/stop` | Detener bot |
+| `POST /api/bot/report` | Enviar reporte diario manual |
+| `GET /api/backup` | Descargar backup JSON (admin) |
+| `POST /api/backup/restore` | Restaurar backup (admin) |
 
 ## Comandos
 ```bash

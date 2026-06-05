@@ -70,15 +70,18 @@ DATABASE_URL=postgresql://user:pass@localhost:5432/email_monitor
 - CRUD completo desde web (crear, editar, eliminar)
 - Activar/desactivar cuenta
 - Estado, latencia y última revisión por cuenta
+- Prueba de conexión IMAP desde el formulario
 
 ### 4.3 Historial de correos
 - Almacenamiento de metadatos en SQLAlchemy
 - Filtros: cuenta, categoría, búsqueda textual
+- Paginación real
 
 ### 4.4 Centro de alertas
 - Niveles: INFO, WARNING, ERROR, CRITICAL
 - Resolución individual de alertas
 - Filtro: todas / solo sin resolver
+- Paginación
 
 ### 4.5 Monitor de salud
 - Estado por cuenta con latencia en ms
@@ -89,7 +92,7 @@ DATABASE_URL=postgresql://user:pass@localhost:5432/email_monitor
 - Secciones: críticos, altos, clientes, rebotes, ignorar, remitentes
 
 ### 4.7 API REST
-- 9 endpoints JSON para integración
+- 17 endpoints JSON para integración
 
 ---
 
@@ -98,7 +101,7 @@ DATABASE_URL=postgresql://user:pass@localhost:5432/email_monitor
 - [x] Backoff exponencial en reconexiones IMAP (2^n hasta `MAX_RETRY_BACKOFF`, default 300s)
 - [x] Timeout configurable (`IMAP_TIMEOUT` en `.env`, default 30s)
 - [x] Rotación de logs (`RotatingFileHandler`, 5MB × 5 archivos)
-- [x] Paginación real en historial de correos
+- [x] Paginación real en historial de correos, rebotes y alertas
 
 ---
 
@@ -134,3 +137,22 @@ DATABASE_URL=postgresql://user:pass@localhost:5432/email_monitor
 - [x] Sidebar condicional (cuentas y filtros visibles solo para admin/operator)
 - [x] Tabla `users` en SQLAlchemy con password hashing (werkzeug)
 - [x] Protección de API: 401 sin sesión, 403 sin permisos
+
+---
+
+## 9. Dashboard avanzado ✅
+
+### 9.1 Tema claro/oscuro
+**`static/style.css`** + **`templates/base.html`** — Toggle persistente en sidebar con localStorage. Variables CSS personalizadas para colores claro/oscuro.
+
+### 9.2 Configuración del bot desde el dashboard
+**`monitor/web/settings.py`** + **`templates/settings.html`** — Formulario completo para editar parámetros del bot (check interval, IMAP timeout, retry backoff, Telegram, SMTP, webhooks) almacenados en tabla `settings` de la DB.
+
+### 9.3 Lectura de settings desde DB
+**`monitor_service.py`**, **`telegram.py`**, **`webhook.py`** — Todos los parámetros operativos se leen desde la tabla `settings` con fallback a `Config` / variables de entorno.
+
+### 9.4 Paginación mejorada
+**`alert_repository.py`**, **`bounce_repository.py`** — Agregados parámetros `offset` y función `count()` con filtros. Templates de alertas y rebotes con controles de página.
+
+### 9.5 Backup y restauración
+**`api.py`** — `GET /api/backup` exporta toda la DB como JSON. `POST /api/backup/restore` importa desde archivo JSON. Sección dedicada en página de configuración.

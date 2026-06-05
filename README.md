@@ -11,10 +11,12 @@ Plataforma de monitoreo y administración de correos IMAP. Revisa bandejas, clas
 - **Monitoreo IMAP** multi-cuenta con SSL, backoff exponencial y timeout configurable
 - **Clasificación**: critical, high, client, bounce, ignore, normal
 - **Notificaciones Telegram** con formato HTML y emojis por categoría
-- **Dashboard web NOC** con tarjetas en vivo, auto-refresh cada 5s/10s
-- **API REST** protegida (9 endpoints)
+- **Dashboard web NOC** con tarjetas en vivo, auto-refresh, toggle claro/oscuro
+- **API REST** protegida (17 endpoints + export CSV + backup)
 - **3 roles**: admin, operator, readonly
 - **Base de datos**: SQLAlchemy 2.x — SQLite local o PostgreSQL
+- **Configuración** de parámetros del bot desde el dashboard
+- **Backup y restauración** de la base de datos en JSON
 
 ## Inicio rápido
 
@@ -49,16 +51,36 @@ DATABASE_URL=sqlite:///email_monitor.db
 | `/` | Dashboard NOC con tarjetas, estado de cuentas, alertas, categorías |
 | `/accounts` | CRUD de cuentas IMAP (admin/operator) |
 | `/emails` | Historial con filtros y paginación |
-| `/bounces` | Rebotes detectados |
-| `/alerts` | Centro de alertas con resolución |
+| `/bounces` | Rebotes con paginación y búsqueda |
+| `/alerts` | Centro de alertas con paginación |
+| `/alerts/<id>/resolve` | Resolver alerta |
 | `/health` | Monitor de salud por cuenta |
 | `/filters` | Editor visual de reglas de clasificación (admin/operator) |
 | `/logs` | Visor de logs en tiempo real |
+| `/users` | CRUD de usuarios (admin) |
+| `/settings` | Configuración del bot (admin) |
 
 ## API REST
 
-`GET /api/stats`, `/api/health`, `/api/accounts`, `/api/emails`, `/api/bounces`, `/api/alerts`, `/api/bot/status`
-`POST /api/bot/start`, `/api/bot/stop` (admin/operator)
+| Ruta | Descripción |
+|------|-------------|
+| `GET /api/stats` | Estadísticas generales |
+| `GET /api/trends` | Datos para gráfico de tendencias |
+| `GET /api/accounts` | Listar cuentas |
+| `POST /api/accounts/test` | Probar conexión IMAP |
+| `GET /api/emails` | Listar correos |
+| `GET /api/emails/export` | Exportar CSV |
+| `GET /api/bounces` | Listar rebotes |
+| `GET /api/bounces/export` | Exportar CSV |
+| `GET /api/alerts` | Listar alertas |
+| `GET /api/alerts/export` | Exportar CSV |
+| `GET /api/health` | Health checks |
+| `GET /api/bot/status` | Estado del bot |
+| `POST /api/bot/start` | Iniciar bot (admin/operator) |
+| `POST /api/bot/stop` | Detener bot (admin/operator) |
+| `POST /api/bot/report` | Enviar reporte diario manual |
+| `GET /api/backup` | Descargar backup JSON (admin) |
+| `POST /api/backup/restore` | Restaurar backup (admin) |
 
 ## Estructura
 
@@ -69,14 +91,14 @@ email_monitor/
 ├── monitor/
 │   ├── core/                 # Config, database engine, logging
 │   ├── database/
-│   │   ├── models.py         # 9 modelos ORM
-│   │   └── repositories/     # 9 repositorios (CRUD)
+│   │   ├── models.py         # 7 modelos ORM
+│   │   └── repositories/     # 10 repositorios (CRUD)
 │   ├── email/                # Cliente IMAP + clasificador
-│   ├── notifications/        # Telegram notifier
+│   ├── notifications/        # Telegram, SMTP, reportes, webhooks
 │   ├── services/             # Monitor loop, accounts, auth
 │   ├── auth/                 # Login/logout + decoradores de rol
-│   └── web/                  # 8 blueprints Flask (dashboard + API)
-├── templates/                # 11 templates Jinja2 (tema NOC)
+│   └── web/                  # 10 blueprints Flask
+├── templates/                # 15 templates Jinja2 (tema NOC claro/oscuro)
 ├── static/style.css
 ├── Dockerfile + docker-compose.yml
 ├── setup.bat / setup.sh

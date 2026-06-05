@@ -1,6 +1,6 @@
 # Plan de Trabajo — Email Monitor Manager
 
-## Estado actual (2026-06-01)
+## Estado actual (2026-06-05)
 Plataforma completa de monitoreo y administración de correos IMAP.
 
 ---
@@ -53,15 +53,18 @@ Plataforma completa de monitoreo y administración de correos IMAP.
 - [x] Editar cuenta (usuario, pass, servidor, puerto, activa)
 - [x] Eliminar cuenta
 - [x] Activar/desactivar cuenta
+- [x] Probar conexión IMAP desde el formulario de cuentas
 
 ### Historial de correos
 - [x] Almacenamiento de metadatos en SQLAlchemy
 - [x] Filtros por cuenta, categoría, búsqueda textual
+- [x] Paginación real
 
 ### Centro de alertas
 - [x] Alertas con niveles: INFO, WARNING, ERROR, CRITICAL
 - [x] Resolver alertas individualmente
 - [x] Filtro: todas / solo sin resolver
+- [x] Paginación
 
 ### Monitor de salud
 - [x] Estado por cuenta con latencia en ms
@@ -73,7 +76,7 @@ Plataforma completa de monitoreo y administración de correos IMAP.
 - [x] Agregar/quitar palabras con clic
 
 ### Rebotes
-- [x] Historial con búsqueda textual
+- [x] Historial con paginación y búsqueda textual
 - [x] Detalle: cuenta, remitente, asunto, fecha
 
 ### Logs
@@ -87,7 +90,7 @@ Plataforma completa de monitoreo y administración de correos IMAP.
 
 ### Diseño
 - [x] Sidebar fija con navegación completa
-- [x] Tema oscuro NOC (Network Operations Center)
+- [x] Tema NOC con toggle claro/oscuro persistente
 - [x] Indicador de estado del bot en vivo
 - [x] Badge de alertas no resueltas (auto-refresh)
 - [x] Responsive (adaptado a mobile)
@@ -98,9 +101,9 @@ Plataforma completa de monitoreo y administración de correos IMAP.
 ## ✅ Fase 5 — Mejoras de robustez
 
 - [x] Backoff exponencial en reconexiones IMAP (2^n hasta MAX_RETRY_BACKOFF)
-- [x] `IMAP_TIMEOUT` configurable desde `.env`
+- [x] `IMAP_TIMEOUT` configurable desde `.env` y desde dashboard
 - [x] Rotación de logs (`RotatingFileHandler`, 5MB × 5 archivos)
-- [x] Paginación real en historial de correos
+- [x] Paginación real en historial de correos, rebotes y alertas
 
 ---
 
@@ -147,6 +150,16 @@ Plataforma completa de monitoreo y administración de correos IMAP.
 - [x] Webhooks para eventos (bounce, alerta, email)
 - [x] Exportar datos a CSV (correos, rebotes, alertas)
 - [x] Gráfico de tendencias en dashboard (Chart.js)
+
+---
+
+## ✅ Fase 10 — Dashboard avanzado
+
+- [x] Prueba de conexión IMAP desde el formulario
+- [x] Toggle claro/oscuro persistente en sidebar
+- [x] Paginación en rebotes y alertas
+- [x] Configuración del bot desde el dashboard (`/settings`)
+- [x] Backup y restauración de base de datos (JSON)
 
 ---
 
