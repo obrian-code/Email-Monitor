@@ -101,7 +101,7 @@ email_monitor/
 │   ├── services/             # Monitor loop, accounts, auth
 │   ├── auth/                 # Login/logout + decoradores de rol + CSRF
 │   └── web/                  # 10 blueprints Flask
-├── tests/                   # 50 tests (pytest)
+├── tests/                   # 132 tests (pytest)
 ├── templates/                # 17 templates Jinja2 (tema NOC claro/oscuro)
 ├── static/style.css
 ├── Dockerfile + docker-compose.yml

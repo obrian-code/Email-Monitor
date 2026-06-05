@@ -109,12 +109,15 @@ Plataforma completa de monitoreo y administración de correos IMAP.
 
 ## ✅ Fase 6 — Tests unitarios
 
-- [x] `tests/test_database.py` — CRUD accounts + alerts
-- [x] `tests/test_filters.py` — 11 casos de clasificación
-- [x] `tests/test_email_client.py` — conexión, desconexión, fetch, context manager
-- [x] `tests/test_notifier.py` — 5 formatos de notificación
-- [x] `tests/test_main.py` — start/stop, logs, estado compartido
-- [x] **31 tests, todos pasando**
+- [x] `tests/test_database.py` — CRUD accounts + alerts (15)
+- [x] `tests/test_filters.py` — Clasificación: bounce, ignore, critical, high, client, normal (15)
+- [x] `tests/test_email_client.py` — Conexión, desconexión, fetch, context manager (6)
+- [x] `tests/test_notifier.py` — 5 formatos de notificación según categoría (6)
+- [x] `tests/test_main.py` — Singleton, estado, logs, notificaciones (9)
+- [x] `tests/test_repositories.py` — email, bounce, user, filter, audit, setting, health (53)
+- [x] `tests/test_csrf.py` — CSRF tokens + decorador @csrf_required (9)
+- [x] `tests/test_webhook.py` — Webhook fire, headers, settings fallback (14)
+- [x] **132 tests, todos pasando**
 
 ---
 

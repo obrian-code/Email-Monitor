@@ -178,7 +178,10 @@ DATABASE_URL=postgresql://user:pass@localhost:5432/email_monitor
 - [x] `tests/test_email_client.py` — Conexión, desconexión, fetch, context manager (6 tests)
 - [x] `tests/test_notifier.py` — 5 formatos de notificación según categoría (6 tests)
 - [x] `tests/test_main.py` — Singleton, estado, logs, notificaciones (9 tests)
-- [x] **Total: 50 tests, todos pasando**
+- [x] `tests/test_repositories.py` — email, bounce, user, filter, audit, setting, health (53 tests)
+- [x] `tests/test_csrf.py` — CSRF tokens + decorador @csrf_required (9 tests)
+- [x] `tests/test_webhook.py` — Webhook fire, headers, settings fallback (14 tests)
+- [x] **Total: 132 tests, todos pasando**
 
 ---
 

@@ -68,12 +68,7 @@ email_monitor/
 │       ├── audit.py           # Visor de auditoría
 │       └── api.py             # Endpoints REST
 │
-├── tests/               # 50 tests unitarios (pytest)
-│   ├── test_database.py
-│   ├── test_filters.py
-│   ├── test_email_client.py
-│   ├── test_notifier.py
-│   └── test_main.py
+├── tests/               # 132 tests unitarios (pytest, 8 archivos)
 ├── templates/           # 17 templates HTML
 │   ├── base.html        # Layout con sidebar NOC + user info
 │   ├── login.html       # Pantalla de login
