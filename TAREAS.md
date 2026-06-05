@@ -163,6 +163,28 @@ Plataforma completa de monitoreo y administración de correos IMAP.
 
 ---
 
+---
+
+## 🔄 Fase 11 — Seguridad y pulido
+
+- [ ] Páginas de error personalizadas (404, 500, 403)
+- [ ] Límite de intentos de login (rate limiting)
+- [ ] CSRF protection en formularios
+- [ ] Prueba de webhook manual desde el dashboard
+- [ ] Endpoint de health check (`/health` HTTP 200)
+
+---
+
+## 📋 Fase 12 — UX y operaciones
+
+- [ ] Vista previa del cuerpo del correo
+- [ ] Selector de rango de fechas en historiales
+- [ ] Audit log viewer (interfaz para audit_logs)
+- [ ] Reintento de notificaciones fallidas
+- [ ] Búsqueda global (correos + rebotes + alertas desde un campo)
+
+---
+
 ## Cómo ejecutar ahora
 ```bash
 pip install -r requirements.txt
