@@ -105,18 +105,7 @@ DATABASE_URL=postgresql://user:pass@localhost:5432/email_monitor
 
 ---
 
-## 6. Tests unitarios ✅
-
-- [x] `tests/test_database.py` — CRUD accounts + alerts (7 tests)
-- [x] `tests/test_filters.py` — Clasificación: bounce, ignore, critical, high, client, normal (11 tests)
-- [x] `tests/test_email_client.py` — Conexión, desconexión, fetch, context manager (4 tests)
-- [x] `tests/test_notifier.py` — 5 formatos de notificación según categoría (5 tests)
-- [x] `tests/test_main.py` — Start/stop, estado compartido, logs (4 tests)
-- [x] **Total: 31 tests, todos pasando**
-
----
-
-## 7. DevOps ✅
+## 6. DevOps ✅
 
 - [x] `Dockerfile` (python:3.13-slim)
 - [x] `docker-compose.yml` (volúmenes persistentes + restart)
@@ -127,7 +116,7 @@ DATABASE_URL=postgresql://user:pass@localhost:5432/email_monitor
 
 ---
 
-## 8. Autenticación y roles ✅
+## 7. Autenticación y roles ✅
 
 - [x] Sistema de login/logout con Flask session
 - [x] Tres roles: admin / operator / readonly
@@ -156,3 +145,37 @@ DATABASE_URL=postgresql://user:pass@localhost:5432/email_monitor
 
 ### 9.5 Backup y restauración
 **`api.py`** — `GET /api/backup` exporta toda la DB como JSON. `POST /api/backup/restore` importa desde archivo JSON. Sección dedicada en página de configuración.
+
+---
+
+## 10. Seguridad ✅
+
+### 10.1 Rate limiting en login
+**`monitor/auth/routes.py`** — Máximo 5 intentos de login por IP en ventana de 5 minutos. Previene fuerza bruta.
+
+### 10.2 CSRF protection
+**`monitor/auth/csrf.py`** — Generación de tokens CSRF por sesión + decorador `@csrf_required`. Aplicado a todos los formularios POST del dashboard (cuentas, usuarios, filtros, alertas, settings, login).
+
+### 10.3 Páginas de error personalizadas
+**`templates/error.html`** + **`app.py`** — Handlers para 404, 403 y 500 con diseño coherente al tema NOC.
+
+---
+
+## 11. Operaciones ✅
+
+### 11.1 Health check endpoint
+**`app.py`** — `GET /health` retorna `{"status": "ok"}` para monitoreo externo (load balancers, uptime checks).
+
+### 11.2 Prueba de webhook desde dashboard
+**`api.py`** + **`templates/settings.html`** — Botón "Probar Webhook" en página de configuración que envía un evento de prueba a las URLs configuradas.
+
+---
+
+## 12. Tests unitarios ✅
+
+- [x] `tests/test_database.py` — CRUD accounts + alerts (15 tests)
+- [x] `tests/test_filters.py` — Clasificación: bounce, ignore, critical, high, client, normal (14 tests)
+- [x] `tests/test_email_client.py` — Conexión, desconexión, fetch, context manager (6 tests)
+- [x] `tests/test_notifier.py` — 5 formatos de notificación según categoría (6 tests)
+- [x] `tests/test_main.py` — Singleton, estado, logs, notificaciones (9 tests)
+- [x] **Total: 50 tests, todos pasando**

@@ -25,8 +25,9 @@ email_monitor/
 │
 ├── monitor/                   # Paquete principal
 │   ├── auth/
-│   │   ├── routes.py          # Login/logout
-│   │   └── decorators.py      # @login_required, @role_required
+│   │   ├── routes.py          # Login/logout (rate limiting incluido)
+│   │   ├── decorators.py      # @login_required, @role_required
+│   │   └── csrf.py            # CSRF token generation + @csrf_required
 │   ├── core/
 │   │   ├── config.py          # Variables de entorno
 │   │   ├── database.py        # Inicialización DB
@@ -57,7 +58,13 @@ email_monitor/
 │       ├── settings.py        # Configuración del bot
 │       └── api.py             # Endpoints REST
 │
-├── templates/           # 15 templates HTML
+├── tests/               # 50 tests unitarios (pytest)
+│   ├── test_database.py
+│   ├── test_filters.py
+│   ├── test_email_client.py
+│   ├── test_notifier.py
+│   └── test_main.py
+├── templates/           # 16 templates HTML
 │   ├── base.html        # Layout con sidebar NOC + user info
 │   ├── login.html       # Pantalla de login
 │   ├── index.html       # Dashboard principal
@@ -72,7 +79,8 @@ email_monitor/
 │   ├── users.html       # CRUD usuarios
 │   ├── user_form.html   # Formulario usuario
 │   ├── notifications.html # Historial de notificaciones
-│   └── settings.html    # Configuración del bot
+│   ├── settings.html    # Configuración del bot
+│   └── error.html       # Páginas de error (404, 403, 500)
 ├── static/
 │   └── style.css        # Tema NOC con soporte claro/oscuro
 │
@@ -123,6 +131,7 @@ Migración automática desde JSON legacy al iniciar.
 - Funciones sin docstrings
 - Templates Jinja2 con theme NOC (claro/oscuro toggle)
 - Configuración leída desde DB (tabla `settings`) con fallback a `.env`
+- Configuración leída desde DB (tabla `settings`) con fallback a `.env`
 
 ## Archivos clave
 
@@ -133,8 +142,11 @@ Registra 10 blueprints (auth, dashboard, accounts, emails, bounces, alerts, heal
 ### `worker.py`
 - `run_bot()` — loop en `threading.Thread`
 - `bot_state` — dict compartido con Flask (stats, cuentas, logs)
-- `start_bot()` / `stop_bot()` — control del hilo
-- Persiste en SQLAlchemy: emails, bounces, alertas, health
+- `start_bot()` / `stop_bot()` — control del hilo - Persiste en SQLAlchemy: emails, bounces, alertas, health
+
+### `app.py`
+Entrada principal. Inicia Flask + bot en background thread.
+Registra 10 blueprints (auth, dashboard, accounts, emails, bounces, alerts, health, filters, logs, users, settings, api).
 
 ### `monitor/core/database.py`
 - Modelos ORM declarativos con `declarative_base`
@@ -207,6 +219,14 @@ Lee token y chat_id desde la tabla `settings` con fallback a variables de entorn
 | `POST /api/bot/report` | Enviar reporte diario manual |
 | `GET /api/backup` | Descargar backup JSON (admin) |
 | `POST /api/backup/restore` | Restaurar backup (admin) |
+| `POST /api/webhook/test` | Probar webhook (admin) |
+
+## Comandos
+```bash
+pip install -r requirements.txt
+python app.py           # Dashboard + bot
+python worker.py        # Solo bot
+```
 
 ## Comandos
 ```bash
