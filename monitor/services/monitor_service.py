@@ -121,6 +121,23 @@ class EmailMonitorService:
             if len(self.state["notifications"]) > self.MAX_LOGS:
                 self.state["notifications"] = self.state["notifications"][-self.MAX_LOGS:]
 
+    def retry_failed_notifications(self) -> None:
+        with self._data_lock:
+            failed = [n for n in self.state["notifications"] if n["status"] == "failed"]
+            if not failed:
+                return
+            remaining = [n for n in self.state["notifications"] if n["status"] != "failed"]
+            self.state["notifications"] = remaining
+        for n in failed:
+            msg = n.get("message", "")
+            type_ = n.get("type", "")
+            account = n.get("account", "")
+            logger.info("Retrying notification [%s] for %s", type_, account)
+            ok = send_telegram_message(f"🔄 Reintento - {type_}: {msg[:200]}")
+            self.push_notification(type_, account, f"Retry: {msg}", "sent" if ok else "failed")
+            if not ok:
+                time.sleep(2)
+
     def get_status(self) -> dict:
         with self._data_lock:
             return {
@@ -227,6 +244,7 @@ class EmailMonitorService:
                             account_id=acc["id"],
                             sender=email_data.get("from", ""),
                             subject=email_data.get("subject", ""),
+                            body=email_data.get("body", ""),
                             received_at=datetime.utcnow(),
                             category=category,
                         )

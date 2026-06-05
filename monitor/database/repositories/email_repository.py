@@ -10,20 +10,29 @@ from monitor.database.models import Email
 logger = logging.getLogger(__name__)
 
 
+def _apply_filters(q, account_id=None, category=None, search=None, date_from=None, date_to=None):
+    if account_id is not None:
+        q = q.filter(Email.account_id == account_id)
+    if category:
+        q = q.filter(Email.category == category)
+    if search:
+        like = f"%{search}%"
+        q = q.filter(
+            Email.sender.ilike(like) | Email.subject.ilike(like)
+        )
+    if date_from:
+        q = q.filter(Email.received_at >= date_from)
+    if date_to:
+        q = q.filter(Email.received_at <= date_to)
+    return q
+
+
 def get_all(limit: int = 100, offset: int = 0, account_id: Optional[int] = None,
-            category: Optional[str] = None, search: Optional[str] = None) -> list[dict]:
+            category: Optional[str] = None, search: Optional[str] = None,
+            date_from: Optional[str] = None, date_to: Optional[str] = None) -> list[dict]:
     session = get_session()
     try:
-        q = session.query(Email)
-        if account_id is not None:
-            q = q.filter(Email.account_id == account_id)
-        if category:
-            q = q.filter(Email.category == category)
-        if search:
-            like = f"%{search}%"
-            q = q.filter(
-                Email.sender.ilike(like) | Email.subject.ilike(like)
-            )
+        q = _apply_filters(session.query(Email), account_id, category, search, date_from, date_to)
         emails = q.order_by(Email.received_at.desc().nullslast()).limit(limit).offset(offset).all()
         return [e.to_dict() for e in emails]
     except Exception as e:
@@ -34,19 +43,11 @@ def get_all(limit: int = 100, offset: int = 0, account_id: Optional[int] = None,
 
 
 def count(account_id: Optional[int] = None, category: Optional[str] = None,
-          search: Optional[str] = None) -> int:
+          search: Optional[str] = None, date_from: Optional[str] = None,
+          date_to: Optional[str] = None) -> int:
     session = get_session()
     try:
-        q = session.query(func.count(Email.id))
-        if account_id is not None:
-            q = q.filter(Email.account_id == account_id)
-        if category:
-            q = q.filter(Email.category == category)
-        if search:
-            like = f"%{search}%"
-            q = q.filter(
-                Email.sender.ilike(like) | Email.subject.ilike(like)
-            )
+        q = _apply_filters(session.query(func.count(Email.id)), account_id, category, search, date_from, date_to)
         return q.scalar() or 0
     except Exception as e:
         logger.error("Error counting emails: %s", e)
@@ -69,14 +70,26 @@ def get_by_uid(uid: str, account_id: int) -> Optional[dict]:
         session.close()
 
 
+def get_by_id(eid: int) -> Optional[dict]:
+    session = get_session()
+    try:
+        email = session.query(Email).filter(Email.id == eid).first()
+        return email.to_dict() if email else None
+    except Exception as e:
+        logger.error("Error fetching email by id %s: %s", eid, e)
+        return None
+    finally:
+        session.close()
+
+
 def save(uid: str, account_id: int, sender: str, subject: str,
          category: str = "normal", notified: bool = False,
-         received_at: Optional[datetime] = None) -> dict:
+         received_at: Optional[datetime] = None, body: str = "") -> dict:
     session = get_session()
     try:
         email = Email(
             uid=uid, account_id=account_id, sender=sender,
-            subject=subject, category=category, notified=notified,
+            subject=subject, body=body, category=category, notified=notified,
             received_at=received_at,
         )
         session.add(email)

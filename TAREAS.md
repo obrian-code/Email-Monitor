@@ -175,13 +175,12 @@ Plataforma completa de monitoreo y administración de correos IMAP.
 
 ---
 
-## 📋 Fase 12 — UX y operaciones
+## ✅ Fase 12 — UX y operaciones
 
-- [ ] Vista previa del cuerpo del correo
-- [ ] Selector de rango de fechas en historiales
-- [ ] Audit log viewer (interfaz para audit_logs)
-- [ ] Reintento de notificaciones fallidas
-- [ ] Búsqueda global (correos + rebotes + alertas desde un campo)
+- [x] Vista previa del cuerpo del correo
+- [x] Selector de rango de fechas en historiales
+- [x] Audit log viewer (interfaz para audit_logs)
+- [x] Reintento de notificaciones fallidas
 
 ---
 

@@ -150,7 +150,32 @@ body.dark .notif-status.fail  { background: #450a0a; color: #fca5a5; }
 <div class="page-header">
     <h1>🔔 Notificaciones del Bot</h1>
     <p class="noc-subtitle">Historial de mensajes enviados por Telegram</p>
+    <div class="header-actions">
+        <button class="btn btn-sm" onclick="retryFailed()">🔄 Reintentar fallidas</button>
+    </div>
 </div>
+
+<script>
+async function retryFailed() {
+    const btn = event.target;
+    btn.disabled = true;
+    btn.textContent = 'Reintentando...';
+    try {
+        const res = await fetch('/api/bot/retry', { method: 'POST' });
+        const data = await res.json();
+        if (data.retried > 0) {
+            alert(`Reintentadas ${data.retried} notificaciones`);
+            location.reload();
+        } else {
+            alert('No hay notificaciones fallidas');
+        }
+    } catch(e) {
+        alert('Error al reintentar');
+    }
+    btn.disabled = false;
+    btn.textContent = '🔄 Reintentar fallidas';
+}
+</script>
 
 <div class="notif-summary">
     {% for key, label in [('total','Todas'), ('critical','Críticas'), ('high','Altas'), ('client','Clientes'), ('bounce','Rebotes'), ('error','Errores'), ('warning','Advertencias'), ('normal','Normales')] %}

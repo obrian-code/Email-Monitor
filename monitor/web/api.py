@@ -166,6 +166,16 @@ def _dump_table(model_cls) -> list[dict]:
         session.close()
 
 
+@api.route("/bot/retry", methods=["POST"])
+@api_role_required("admin", "operator")
+def retry_notifications():
+    from monitor.services.monitor_service import EmailMonitorService
+    monitor = EmailMonitorService()
+    before = len([n for n in monitor.get_state().get("notifications", []) if n["status"] == "failed"])
+    monitor.retry_failed_notifications()
+    return jsonify({"retried": before})
+
+
 @api.route("/webhook/test", methods=["POST"])
 @api_role_required("admin")
 def test_webhook():

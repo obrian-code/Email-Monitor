@@ -1,5 +1,24 @@
 {% extends "base.html" %}
 {% block content %}
+<style>
+.email-row { cursor: pointer; }
+.email-row:hover { background: var(--hover-bg); }
+.email-row.active { background: var(--hover-bg); }
+.email-body-preview {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 300px;
+    overflow-y: auto;
+}
+</style>
+
 <div class="page-header">
     <h1>📨 Correos recibidos</h1>
     <div class="header-actions">
@@ -22,12 +41,23 @@
             <option value="{{ c }}" {% if category == c %}selected{% endif %}>{{ c }}</option>
             {% endfor %}
         </select>
+        <input type="date" name="date_from" class="form-input" value="{{ date_from }}" style="width:auto" title="Desde">
+        <input type="date" name="date_to" class="form-input" value="{{ date_to }}" style="width:auto" title="Hasta">
         <button type="submit" class="btn">Filtrar</button>
-        {% if search or account_id or category %}
+        {% if search or account_id or category or date_from or date_to %}
         <a href="/emails" class="btn">Limpiar</a>
         {% endif %}
     </form>
 </div>
+
+{% if preview_email %}
+<div class="email-body-preview">
+    <strong>{{ preview_email.subject }}</strong>
+    <span style="color:var(--text-secondary);margin-left:0.5rem">— {{ preview_email.sender }}</span>
+    <hr style="border-color:var(--border);margin:0.5rem 0">
+    {{ preview_email.body or '(sin contenido)' }}
+</div>
+{% endif %}
 
 <div class="card">
     <div class="card-body">
@@ -45,8 +75,8 @@
             </thead>
             <tbody>
                 {% for e in emails %}
-                <tr>
-                    <td>{{ e.received_at or e.processed_at or '-' }}</td>
+                <tr class="email-row {% if preview_email and preview_email.id == e.id %}active{% endif %}" onclick="window.location='?page={{ page }}&preview={{ e.id }}{% if account_id %}&account_id={{ account_id }}{% endif %}{% if category %}&category={{ category }}{% endif %}{% if search %}&search={{ search }}{% endif %}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}'">
+                    <td>{{ (e.received_at or e.processed_at or '-')[:19] if e.received_at else '-' }}</td>
                     <td>{{ e.account_email or '-' }}</td>
                     <td>{{ e.sender }}</td>
                     <td>{{ e.subject }}</td>
@@ -65,11 +95,11 @@
         {% if total_pages > 1 %}
         <div class="pagination">
             {% if page > 1 %}
-            <a href="?page={{ page - 1 }}{% if account_id %}&account_id={{ account_id }}{% endif %}{% if category %}&category={{ category }}{% endif %}{% if search %}&search={{ search }}{% endif %}" class="btn btn-sm">← Anterior</a>
+            <a href="?page={{ page - 1 }}{% if account_id %}&account_id={{ account_id }}{% endif %}{% if category %}&category={{ category }}{% endif %}{% if search %}&search={{ search }}{% endif %}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}" class="btn btn-sm">← Anterior</a>
             {% endif %}
             <span class="page-info">Página {{ page }} de {{ total_pages }}</span>
             {% if page < total_pages %}
-            <a href="?page={{ page + 1 }}{% if account_id %}&account_id={{ account_id }}{% endif %}{% if category %}&category={{ category }}{% endif %}{% if search %}&search={{ search }}{% endif %}" class="btn btn-sm">Siguiente →</a>
+            <a href="?page={{ page + 1 }}{% if account_id %}&account_id={{ account_id }}{% endif %}{% if category %}&category={{ category }}{% endif %}{% if search %}&search={{ search }}{% endif %}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}" class="btn btn-sm">Siguiente →</a>
             {% endif %}
         </div>
         {% endif %}

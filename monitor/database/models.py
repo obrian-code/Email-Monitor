@@ -65,6 +65,7 @@ class Email(Base):
     account_id = Column(Integer, ForeignKey("accounts.id"), nullable=False)
     sender = Column(String(255))
     subject = Column(Text)
+    body = Column(Text, default="")
     category = Column(String(50), default="normal")
     notified = Column(Boolean, default=False)
     received_at = Column(DateTime, nullable=True)
@@ -79,6 +80,7 @@ class Email(Base):
             "account_id": self.account_id,
             "sender": self.sender,
             "subject": self.subject,
+            "body": (self.body[:200] + "...") if self.body and len(self.body) > 200 else (self.body or ""),
             "category": self.category,
             "notified": self.notified,
             "received_at": self.received_at.isoformat() if self.received_at else None,

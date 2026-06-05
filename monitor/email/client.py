@@ -40,6 +40,30 @@ class EmailClient:
                 self.connection = None
                 logger.info(f"Desconectado de {self.server}")
 
+    @staticmethod
+    def _get_body(msg) -> str:
+        parts = []
+        if msg.is_multipart():
+            for part in msg.walk():
+                ctype = part.get_content_type()
+                if ctype == "text/plain":
+                    try:
+                        payload = part.get_payload(decode=True)
+                        if payload:
+                            charset = part.get_content_charset() or "utf-8"
+                            parts.append(payload.decode(charset, errors="ignore"))
+                    except Exception:
+                        pass
+        else:
+            try:
+                payload = msg.get_payload(decode=True)
+                if payload:
+                    charset = msg.get_content_charset() or "utf-8"
+                    parts.append(payload.decode(charset, errors="ignore"))
+            except Exception:
+                pass
+        return "\n".join(parts)
+
     def fetch_unseen(self) -> list[dict]:
         if not self.connection:
             raise RuntimeError("No conectado. Llama a connect() primero.")
@@ -69,6 +93,7 @@ class EmailClient:
                             "id": eid.decode(),
                             "from": msg.get("From", ""),
                             "subject": subject,
+                            "body": EmailClient._get_body(msg)[:1000],
                             "date": msg.get("Date", ""),
                         })
             except (imaplib.IMAP4.error, socket.timeout) as e:

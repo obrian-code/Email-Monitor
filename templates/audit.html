@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <h1>📋 Auditoría</h1>
+    <p class="noc-subtitle">Registro de acciones de los usuarios</p>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if entries %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Usuario</th>
+                    <th>Acción</th>
+                    <th>Recurso</th>
+                    <th>Detalle</th>
+                    <th>IP</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for e in entries %}
+                <tr>
+                    <td class="cell-time" style="white-space:nowrap">{{ e.created_at[:19] if e.created_at else '' }}</td>
+                    <td>{{ e.username }}</td>
+                    <td><span class="tag tag-{{ 'ok' if e.action in ('create','resolve') else 'warn' if e.action == 'update' else 'danger' }}">{{ e.action }}</span></td>
+                    <td>{{ e.resource }}{% if e.resource_id %} #{{ e.resource_id }}{% endif %}</td>
+                    <td class="cell-msg" style="max-width:300px">{{ e.details }}</td>
+                    <td style="font-size:0.8rem;color:var(--text-secondary)">{{ e.ip_address }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="empty-state">No hay registros de auditoría</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="empty">No hay registros de auditoría</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
