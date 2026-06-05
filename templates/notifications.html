@@ -15,14 +15,20 @@
     text-align: center;
     cursor: pointer;
     transition: all 0.15s;
+    position: relative;
+    overflow: hidden;
+}
+.notif-stat::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
 }
 .notif-stat:hover {
-    border-color: var(--accent);
-    transform: translateY(-1px);
+    transform: translateY(-2px);
 }
 .notif-stat.active {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 1px var(--accent);
+    box-shadow: 0 0 0 2px var(--accent);
 }
 .notif-stat .count {
     font-size: 1.6rem;
@@ -35,6 +41,29 @@
     text-transform: uppercase;
     letter-spacing: 0.03em;
 }
+
+.notif-stat.stat-total::before   { background: #64748b; }
+.notif-stat.stat-critical::before { background: #ef4444; }
+.notif-stat.stat-high::before    { background: #eab308; }
+.notif-stat.stat-client::before  { background: #22c55e; }
+.notif-stat.stat-bounce::before  { background: #a855f7; }
+.notif-stat.stat-error::before   { background: #f97316; }
+.notif-stat.stat-warning::before { background: #f97316; }
+.notif-stat.stat-normal::before  { background: #3b82f6; }
+.notif-stat.stat-critical .count { color: #ef4444; }
+.notif-stat.stat-high .count     { color: #eab308; }
+.notif-stat.stat-client .count   { color: #22c55e; }
+.notif-stat.stat-bounce .count   { color: #a855f7; }
+.notif-stat.stat-error .count    { color: #f97316; }
+.notif-stat.stat-warning .count  { color: #f97316; }
+.notif-stat.stat-normal .count   { color: #3b82f6; }
+body.dark .notif-stat.stat-critical .count { color: #f87171; }
+body.dark .notif-stat.stat-high .count     { color: #facc15; }
+body.dark .notif-stat.stat-client .count   { color: #4ade80; }
+body.dark .notif-stat.stat-bounce .count   { color: #c084fc; }
+body.dark .notif-stat.stat-error .count    { color: #fb923c; }
+body.dark .notif-stat.stat-warning .count  { color: #fb923c; }
+body.dark .notif-stat.stat-normal .count   { color: #60a5fa; }
 .notif-feed {
     display: flex;
     flex-direction: column;
@@ -126,7 +155,7 @@ body.dark .notif-status.fail  { background: #450a0a; color: #fca5a5; }
 <div class="notif-summary">
     {% for key, label in [('total','Todas'), ('critical','Críticas'), ('high','Altas'), ('client','Clientes'), ('bounce','Rebotes'), ('error','Errores'), ('warning','Advertencias'), ('normal','Normales')] %}
     <a href="/notifications{% if key != 'total' %}?type={{ key }}{% endif %}"
-       class="notif-stat {% if current_type == key or (key == 'total' and not current_type) %}active{% endif %}">
+       class="notif-stat stat-{{ key }} {% if current_type == key or (key == 'total' and not current_type) %}active{% endif %}">
         <div class="count">{{ counts.get(key, 0) }}</div>
         <div class="label">{{ label }}</div>
     </a>
