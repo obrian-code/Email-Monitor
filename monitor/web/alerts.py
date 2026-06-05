@@ -14,12 +14,18 @@ def check_login():
 
 @alerts.route("")
 def list_alerts():
-    unresolved_only = request.args.get("unresolved_only", "false") == "true"
+    unresolved_only = request.args.get("unresolved", "false") == "true"
+    page = request.args.get("page", 1, type=int)
+    per_page = 50
     alert_list = alert_repository.get_all(
-        limit=200,
+        limit=per_page,
+        offset=(page - 1) * per_page,
         unresolved_only=unresolved_only,
     )
-    return render_template("alerts.html", alerts=alert_list, unresolved_only=unresolved_only)
+    total = alert_repository.count(unresolved_only=unresolved_only)
+    total_pages = max(1, (total + per_page - 1) // per_page)
+    return render_template("alerts.html", alerts=alert_list, unresolved_only=unresolved_only,
+                           page=page, total=total, total_pages=total_pages)
 
 
 @alerts.route("/<int:aid>/resolve", methods=["POST"])

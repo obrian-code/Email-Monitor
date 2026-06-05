@@ -7,23 +7,40 @@ from monitor.database.models import Bounce
 logger = logging.getLogger(__name__)
 
 
-def get_all(limit: int = 100, search: Optional[str] = None) -> list[dict]:
+def _build_query(session, search: Optional[str] = None):
+    q = session.query(Bounce)
+    if search:
+        like = f"%{search}%"
+        q = q.filter(
+            Bounce.sender.ilike(like)
+            | Bounce.recipient.ilike(like)
+            | Bounce.subject.ilike(like)
+            | Bounce.reason.ilike(like)
+        )
+    return q
+
+
+def get_all(limit: int = 100, offset: int = 0, search: Optional[str] = None) -> list[dict]:
     session = get_session()
     try:
-        q = session.query(Bounce)
-        if search:
-            like = f"%{search}%"
-            q = q.filter(
-                Bounce.sender.ilike(like)
-                | Bounce.recipient.ilike(like)
-                | Bounce.subject.ilike(like)
-                | Bounce.reason.ilike(like)
-            )
-        bounces = q.order_by(Bounce.detected_at.desc()).limit(limit).all()
+        q = _build_query(session, search)
+        bounces = q.order_by(Bounce.detected_at.desc()).offset(offset).limit(limit).all()
         return [b.to_dict() for b in bounces]
     except Exception as e:
         logger.error("Error fetching bounces: %s", e)
         return []
+    finally:
+        session.close()
+
+
+def count(search: Optional[str] = None) -> int:
+    session = get_session()
+    try:
+        q = _build_query(session, search)
+        return q.count()
+    except Exception as e:
+        logger.error("Error counting bounces: %s", e)
+        return 0
     finally:
         session.close()
 

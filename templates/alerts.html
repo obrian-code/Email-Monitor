@@ -4,7 +4,7 @@
     <h1>⚠️ Centro de alertas</h1>
     <div class="header-actions">
         <a href="/api/alerts/export" class="btn btn-sm">📥 Exportar CSV</a>
-        <a href="/alerts?unresolved={% if unresolved_only %}0{% else %}1{% endif %}" class="btn btn-sm">
+        <a href="/alerts?page=1&unresolved={% if unresolved_only %}0{% else %}1{% endif %}" class="btn btn-sm">
             {% if unresolved_only %}Mostrar todas{% else %}Solo sin resolver{% endif %}
         </a>
     </div>
@@ -12,6 +12,7 @@
 
 <div class="card">
     <div class="card-body">
+        <p class="result-count">{{ total }} alertas encontradas</p>
         {% if alerts %}
         <div class="alert-feed">
             {% for a in alerts %}
@@ -30,6 +31,17 @@
             </div>
             {% endfor %}
         </div>
+        {% if total_pages > 1 %}
+        <div class="pagination">
+            {% if page > 1 %}
+            <a href="?page={{ page - 1 }}&unresolved={{ 'true' if unresolved_only else 'false' }}" class="btn btn-sm">← Anterior</a>
+            {% endif %}
+            <span class="page-info">Página {{ page }} de {{ total_pages }}</span>
+            {% if page < total_pages %}
+            <a href="?page={{ page + 1 }}&unresolved={{ 'true' if unresolved_only else 'false' }}" class="btn btn-sm">Siguiente →</a>
+            {% endif %}
+        </div>
+        {% endif %}
         {% else %}
         <p class="empty">
             {% if unresolved_only %}

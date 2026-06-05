@@ -85,11 +85,17 @@ def logs():
 @login_required
 def bounces():
     search = request.args.get("search", "")
+    page = request.args.get("page", 1, type=int)
+    per_page = 50
     bounce_list = bounce_repository.get_all(
-        limit=200,
+        limit=per_page,
+        offset=(page - 1) * per_page,
         search=search or None,
     )
-    return render_template("bounces.html", bounces=bounce_list, search=search)
+    total = bounce_repository.count(search=search or None)
+    total_pages = max(1, (total + per_page - 1) // per_page)
+    return render_template("bounces.html", bounces=bounce_list, search=search,
+                           page=page, total=total, total_pages=total_pages)
 
 
 @dashboard.route("/notifications")

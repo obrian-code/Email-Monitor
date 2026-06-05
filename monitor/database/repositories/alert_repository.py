@@ -6,17 +6,31 @@ from monitor.database.models import Alert
 logger = logging.getLogger(__name__)
 
 
-def get_all(limit: int = 100, unresolved_only: bool = False) -> list[dict]:
+def get_all(limit: int = 100, offset: int = 0, unresolved_only: bool = False) -> list[dict]:
     session = get_session()
     try:
         q = session.query(Alert)
         if unresolved_only:
             q = q.filter(Alert.resolved == False)
-        alerts = q.order_by(Alert.created_at.desc()).limit(limit).all()
+        alerts = q.order_by(Alert.created_at.desc()).offset(offset).limit(limit).all()
         return [a.to_dict() for a in alerts]
     except Exception as e:
         logger.error("Error fetching alerts: %s", e)
         return []
+    finally:
+        session.close()
+
+
+def count(unresolved_only: bool = False) -> int:
+    session = get_session()
+    try:
+        q = session.query(Alert)
+        if unresolved_only:
+            q = q.filter(Alert.resolved == False)
+        return q.count()
+    except Exception as e:
+        logger.error("Error counting alerts: %s", e)
+        return 0
     finally:
         session.close()
 
