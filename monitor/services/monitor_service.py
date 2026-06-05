@@ -18,6 +18,8 @@ from monitor.database.repositories import health_repository
 from monitor.email.client import EmailClient
 from monitor.email.classifier import classify_email
 from monitor.notifications.telegram import notify, send_telegram_message
+from monitor.notifications.report import send_daily_report
+from monitor.notifications.webhook import notify_bounce, notify_alert, notify_email
 
 logger = logging.getLogger(__name__)
 
@@ -133,6 +135,7 @@ class EmailMonitorService:
         clients: dict[str, EmailClient] = {}
         last_retry: dict[str, float] = {}
         retry_count: dict[str, int] = {}
+        last_report_day = datetime.now().day
 
         logger.info("Monitor loop started")
 
@@ -185,6 +188,7 @@ class EmailMonitorService:
                         logger.error("Connection failed for %s: %s", user, e)
                         alert_repository.create("ERROR", f"Connection failed: {user} - {e}", user)
                         health_repository.log(acc["id"], "error", error_message=str(e))
+                        notify_alert("ERROR", f"Connection failed: {user} - {e}", user)
                         msg = f"⚠️ Fallo de conexion: {user}\n{str(e)}"
                         ok = send_telegram_message(msg)
                         self.push_notification("error", user, f"Connection failed: {e}", "sent" if ok else "failed")
@@ -234,6 +238,7 @@ class EmailMonitorService:
                                 f"Bounce detected on {user}: {email_data.get('subject', '')}",
                                 user,
                             )
+                            notify_bounce(user, email_data.get("from", ""), email_data.get("subject", ""))
                             logger.warning("BOUNCE: %s", email_data.get("subject", ""))
 
                         with self._data_lock:
@@ -246,6 +251,7 @@ class EmailMonitorService:
                         logger.info("Detected [%s]: %s", category, email_data.get("subject", ""))
                         ok = notify(email_data, acc, category)
                         self.push_notification(category, user, f"{email_data.get('subject', '')}", "sent" if ok else "failed")
+                        notify_email(category, user, email_data.get("from", ""), email_data.get("subject", ""))
 
                 except (imaplib.IMAP4.abort, ConnectionError, OSError) as e:
                     logger.warning("Connection lost with %s: %s", user, e)
@@ -269,6 +275,15 @@ class EmailMonitorService:
                     msg = f"🚨 Error inesperado: {user}\n{str(e)}"
                     ok = send_telegram_message(msg)
                     self.push_notification("error", user, f"Unexpected error: {e}", "sent" if ok else "failed")
+
+            today = datetime.now().day
+            if today != last_report_day:
+                last_report_day = today
+                try:
+                    ok = send_daily_report()
+                    self.push_notification("report", "system", "Daily report sent", "sent" if ok else "failed")
+                except Exception as e:
+                    logger.error("Failed to send daily report: %s", e)
 
             self._stop_event.wait(Config.CHECK_INTERVAL)
 

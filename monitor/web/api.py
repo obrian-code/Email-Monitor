@@ -95,6 +95,14 @@ def bot_stop():
     return jsonify({"status": "stopped", "running": monitor.is_running()})
 
 
+@api.route("/bot/report", methods=["POST"])
+@api_role_required("admin", "operator")
+def send_report():
+    from monitor.notifications.report import send_daily_report
+    ok = send_daily_report()
+    return jsonify({"sent": ok})
+
+
 def _csv_response(rows: list[dict], filename: str) -> Response:
     output = io.StringIO()
     if rows:

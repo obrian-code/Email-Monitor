@@ -26,6 +26,8 @@ class Config:
     SMTP_FROM = os.getenv("SMTP_FROM", "")
     ALERT_EMAIL_TO = os.getenv("ALERT_EMAIL_TO", "")
 
+    WEBHOOK_URLS = [u.strip() for u in os.getenv("WEBHOOK_URLS", "").split(",") if u.strip()]
+
     MAX_LOGS = 200
     MAX_LOG_SIZE = 5 * 1024 * 1024
     LOG_BACKUP_COUNT = 5
