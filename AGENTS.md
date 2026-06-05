@@ -38,7 +38,10 @@ email_monitor/
 │   │   ├── client.py          # EmailClient (conexión IMAP)
 │   │   └── classifier.py      # Clasificación de correos
 │   ├── notifications/
-│   │   └── telegram.py        # Notificaciones Telegram
+│   │   ├── telegram.py        # Notificaciones Telegram
+│   │   ├── email_notifier.py  # Notificaciones por email SMTP
+│   │   ├── report.py          # Reporte diario resumido
+│   │   └── webhook.py         # Webhooks para eventos
 │   ├── services/
 │   │   ├── monitor_service.py # Monitor loop + estado compartido
 │   │   ├── auth_service.py    # Lógica de autenticación
@@ -50,6 +53,7 @@ email_monitor/
 │       ├── alerts.py          # Centro de alertas
 │       ├── filters.py         # Editor de filtros
 │       ├── health.py          # Monitor de salud
+│       ├── users.py           # CRUD usuarios
 │       └── api.py             # Endpoints REST
 │
 ├── templates/           # 11 templates HTML

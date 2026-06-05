@@ -135,7 +135,18 @@ Plataforma completa de monitoreo y administración de correos IMAP.
 - [x] Decoradores `@api_login_required` / `@api_role_required` para API REST
 - [x] Sidebar condicional según rol
 - [x] Protección completa de rutas y API con 401/403
-- [ ] Gestión de usuarios desde el dashboard (admin CRUD)
+- [x] Gestión de usuarios desde el dashboard (admin CRUD)
+
+---
+
+## ✅ Fase 9 — Notificaciones avanzadas
+
+- [x] Alertas por Telegram en fallos de conexión
+- [x] Dashboard de notificaciones con historial de envíos
+- [x] Reporte diario automático por Telegram
+- [x] Webhooks para eventos (bounce, alerta, email)
+- [x] Exportar datos a CSV (correos, rebotes, alertas)
+- [x] Gráfico de tendencias en dashboard (Chart.js)
 
 ---
 
