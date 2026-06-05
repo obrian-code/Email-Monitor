@@ -1,5 +1,6 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify, session
 from monitor.auth.decorators import role_required
+from monitor.auth.csrf import csrf_required
 from monitor.database.repositories import account_repository
 from monitor.database.repositories import audit_repository
 from monitor.database.repositories import health_repository
@@ -37,6 +38,7 @@ def list_accounts():
 
 
 @accounts.route("/new", methods=["GET", "POST"])
+@csrf_required
 def create_account():
     if request.method == "POST":
         data = {
@@ -67,6 +69,7 @@ def create_account():
 
 
 @accounts.route("/<int:aid>/edit", methods=["GET", "POST"])
+@csrf_required
 def edit_account(aid: int):
     account = account_repository.get_by_id(aid)
     if not account:
@@ -95,6 +98,7 @@ def edit_account(aid: int):
 
 
 @accounts.route("/<int:aid>/delete", methods=["POST"])
+@csrf_required
 @role_required("admin")
 def delete_account(aid: int):
     account = account_repository.get_by_id(aid)

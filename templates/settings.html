@@ -7,6 +7,7 @@
 
 <div class="card">
     <form method="POST" class="form">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
         <div class="card-body">
             {% for key, label, field_type, default in fields %}
             <div class="form-group">
@@ -40,10 +41,39 @@
         <div style="display:flex; gap:1rem; align-items:center; flex-wrap:wrap;">
             <a href="/api/backup" class="btn btn-primary">📥 Descargar Backup</a>
             <form method="POST" action="/api/backup/restore" enctype="multipart/form-data" style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
                 <input type="file" name="file" accept=".json" class="form-input" required style="max-width:300px">
                 <button type="submit" class="btn btn-warning" onclick="return confirm('Esto reemplazará TODOS los datos actuales. ¿Continuar?')">⬆️ Restaurar</button>
             </form>
         </div>
     </div>
 </div>
+
+<div class="card" style="margin-top: 2rem;">
+    <div class="card-header">
+        <h2>🔗 Probar Webhook</h2>
+    </div>
+    <div class="card-body">
+        <p>Envía un evento de prueba a las URLs de webhook configuradas.</p>
+        <button class="btn btn-primary" onclick="testWebhook()">📤 Enviar prueba</button>
+        <span id="webhook-result" style="margin-left:1rem;font-size:0.85rem;"></span>
+    </div>
+</div>
+
+<script>
+async function testWebhook() {
+    const btn = event.target;
+    const result = document.getElementById('webhook-result');
+    btn.disabled = true;
+    result.textContent = 'Enviando...';
+    try {
+        const res = await fetch('/api/webhook/test', { method: 'POST' });
+        const data = await res.json();
+        result.textContent = data.success ? '✅ Enviado exitosamente' : '❌ ' + (data.error || 'Error');
+    } catch(e) {
+        result.textContent = '❌ Error de conexión';
+    }
+    btn.disabled = false;
+}
+</script>
 {% endblock %}

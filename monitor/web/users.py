@@ -1,5 +1,6 @@
 from flask import Blueprint, render_template, request, flash, redirect, url_for, session
 from monitor.auth.decorators import role_required
+from monitor.auth.csrf import csrf_required
 from monitor.services.auth_service import AuthService
 from monitor.database.repositories import audit_repository
 
@@ -24,6 +25,7 @@ def list_users():
 
 
 @users_bp.route("/new", methods=["GET", "POST"])
+@csrf_required
 def create_user():
     if request.method == "POST":
         username = request.form.get("username", "").strip()
@@ -52,6 +54,7 @@ def create_user():
 
 
 @users_bp.route("/<int:uid>/edit", methods=["GET", "POST"])
+@csrf_required
 def edit_user(uid):
     user = AuthService.get_user_by_id(uid)
     if not user:
@@ -87,6 +90,7 @@ def edit_user(uid):
 
 
 @users_bp.route("/<int:uid>/delete", methods=["POST"])
+@csrf_required
 def delete_user(uid):
     current = AuthService.get_user_by_id(session.get("user_id"))
     target = AuthService.get_user_by_id(uid)

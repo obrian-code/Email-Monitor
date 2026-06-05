@@ -166,6 +166,21 @@ def _dump_table(model_cls) -> list[dict]:
         session.close()
 
 
+@api.route("/webhook/test", methods=["POST"])
+@api_role_required("admin")
+def test_webhook():
+    from monitor.notifications.webhook import fire
+    data = request.get_json() or {}
+    url = data.get("url", "")
+    if not url:
+        return jsonify({"success": False, "error": "URL requerida"}), 400
+    try:
+        fire("test", {"message": "Prueba de webhook desde el dashboard"})
+        return jsonify({"success": True, "message": f"Webhook enviado a las URLs configuradas"})
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
 @api.route("/backup", methods=["GET"])
 @api_role_required("admin")
 def backup():

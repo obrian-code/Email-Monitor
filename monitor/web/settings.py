@@ -1,4 +1,5 @@
 from flask import Blueprint, render_template, request, flash, redirect, url_for, session
+from monitor.auth.csrf import csrf_required
 from monitor.database.repositories import setting_repository
 from monitor.database.repositories import audit_repository
 
@@ -34,6 +35,7 @@ SETTINGS_FIELDS = [
 
 
 @settings_bp.route("", methods=["GET", "POST"])
+@csrf_required
 def list_settings():
     if request.method == "POST":
         for key, _, _, _ in SETTINGS_FIELDS:

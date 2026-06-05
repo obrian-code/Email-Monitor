@@ -7,6 +7,7 @@
 <div class="card">
     <div class="card-body">
         <form method="POST" action="/filters/save" class="form">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
             <div class="filter-section">
                 <h3>🚨 Prioridad Crítica</h3>
                 <p class="hint">Palabras en el asunto que clasifican como crítico</p>

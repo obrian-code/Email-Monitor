@@ -23,6 +23,7 @@
                 <span class="alert-time">{{ a.created_at }}</span>
                 {% if not a.resolved %}
                 <form method="POST" action="/alerts/{{ a.id }}/resolve" style="display:inline">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
                     <button type="submit" class="btn btn-sm btn-success">Resolver</button>
                 </form>
                 {% else %}

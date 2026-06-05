@@ -35,6 +35,7 @@
                     <a href="/users/{{ u.id }}/edit" class="btn-sm">Editar</a>
                     {% if u.username != 'admin' %}
                     <form method="POST" action="/users/{{ u.id }}/delete" style="display:inline" onsubmit="return confirm('¿Eliminar usuario {{ u.username }}?')">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
                         <button type="submit" class="btn-sm btn-danger">Eliminar</button>
                     </form>
                     {% endif %}

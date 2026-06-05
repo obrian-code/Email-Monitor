@@ -1,5 +1,6 @@
 from flask import Blueprint, render_template, request, flash, redirect, url_for, session
 from monitor.auth.decorators import role_required
+from monitor.auth.csrf import csrf_required
 from monitor.database.repositories import filter_repository
 from monitor.database.repositories import audit_repository
 
@@ -50,6 +51,7 @@ def list_filters():
 
 
 @filters_bp.route("/save", methods=["POST"])
+@csrf_required
 @role_required("admin")
 def save_filters():
     form = request.form

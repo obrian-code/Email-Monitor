@@ -1,5 +1,6 @@
 from flask import Blueprint, render_template, request, flash, redirect, url_for, session
 from monitor.auth.decorators import login_required, role_required
+from monitor.auth.csrf import csrf_required
 from monitor.database.repositories import alert_repository
 from monitor.database.repositories import audit_repository
 
@@ -29,6 +30,7 @@ def list_alerts():
 
 
 @alerts.route("/<int:aid>/resolve", methods=["POST"])
+@csrf_required
 @role_required("admin", "operator")
 def resolve_alert(aid: int):
     success = alert_repository.resolve(
