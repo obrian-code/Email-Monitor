@@ -8,8 +8,20 @@ from monitor.core.config import Config
 logger = logging.getLogger(__name__)
 
 
+def _get_webhook_urls() -> list[str]:
+    try:
+        from monitor.database.repositories import setting_repository
+        raw = setting_repository.get("webhook_urls") or ""
+        urls = [u.strip() for u in raw.split(",") if u.strip()]
+        if urls:
+            return urls
+    except Exception:
+        pass
+    return Config.WEBHOOK_URLS
+
+
 def fire(event: str, payload: dict) -> None:
-    urls = Config.WEBHOOK_URLS
+    urls = _get_webhook_urls()
     if not urls:
         return
 

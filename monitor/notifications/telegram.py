@@ -9,8 +9,21 @@ load_dotenv()
 
 logger = logging.getLogger(__name__)
 
-TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN")
-CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
+
+def _get_telegram_token() -> str:
+    try:
+        from monitor.database.repositories import setting_repository
+        return setting_repository.get("telegram_token") or os.getenv("TELEGRAM_TOKEN", "")
+    except Exception:
+        return os.getenv("TELEGRAM_TOKEN", "")
+
+
+def _get_chat_id() -> str:
+    try:
+        from monitor.database.repositories import setting_repository
+        return setting_repository.get("telegram_chat_id") or os.getenv("TELEGRAM_CHAT_ID", "")
+    except Exception:
+        return os.getenv("TELEGRAM_CHAT_ID", "")
 
 
 def _fallback_email(subject: str, message: str) -> None:
@@ -22,14 +35,16 @@ def _fallback_email(subject: str, message: str) -> None:
 
 
 def send_telegram_message(text: str) -> bool:
-    if not TELEGRAM_TOKEN or not CHAT_ID:
+    token = _get_telegram_token()
+    chat_id = _get_chat_id()
+    if not token or not chat_id:
         logger.warning("Telegram no configurado. No se enviará la notificación.")
         return False
 
-    url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
+    url = f"https://api.telegram.org/bot{token}/sendMessage"
 
     payload = {
-        "chat_id": CHAT_ID,
+        "chat_id": chat_id,
         "text": text,
         "parse_mode": "HTML",
     }

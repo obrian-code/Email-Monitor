@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <h1>⚙️ Configuración del Bot</h1>
+    <p class="noc-subtitle">Parámetros de operación del monitor</p>
+</div>
+
+<div class="card">
+    <form method="POST" class="form">
+        <div class="card-body">
+            {% for key, label, field_type, default in fields %}
+            <div class="form-group">
+                <label for="{{ key }}">{{ label }}</label>
+                {% if field_type == 'number' %}
+                <input type="number" name="{{ key }}" id="{{ key }}" class="form-input"
+                       value="{{ current.get(key, default) }}" style="width:200px">
+                {% elif field_type == 'password' %}
+                <input type="password" name="{{ key }}" id="{{ key }}" class="form-input"
+                       value="{{ current.get(key, '') }}" placeholder="Valor actual oculto">
+                {% else %}
+                <input type="text" name="{{ key }}" id="{{ key }}" class="form-input"
+                       value="{{ current.get(key, default) }}">
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">💾 Guardar configuración</button>
+            <a href="/" class="btn">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

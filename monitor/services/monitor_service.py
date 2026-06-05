@@ -15,6 +15,7 @@ from monitor.database.repositories import bounce_repository
 from monitor.database.repositories import email_repository
 from monitor.database.repositories import filter_repository
 from monitor.database.repositories import health_repository
+from monitor.database.repositories import setting_repository
 from monitor.email.client import EmailClient
 from monitor.email.classifier import classify_email
 from monitor.notifications.telegram import notify, send_telegram_message
@@ -22,6 +23,10 @@ from monitor.notifications.report import send_daily_report
 from monitor.notifications.webhook import notify_bounce, notify_alert, notify_email
 
 logger = logging.getLogger(__name__)
+
+
+def _get_setting(key: str, default: str) -> str:
+    return setting_repository.get(key) or default
 
 
 class BotHandler(logging.Handler):
@@ -157,7 +162,9 @@ class EmailMonitorService:
                 if user not in clients:
                     now = time.time()
                     rc = retry_count.get(user, 0)
-                    wait = min(Config.RETRY_INTERVAL * (2 ** rc), Config.MAX_RETRY_BACKOFF)
+                    retry_interval = int(_get_setting("retry_interval", str(Config.RETRY_INTERVAL)))
+                    max_backoff = int(_get_setting("max_retry_backoff", str(Config.MAX_RETRY_BACKOFF)))
+                    wait = min(retry_interval * (2 ** rc), max_backoff)
                     if now - last_retry.get(user, 0.0) < wait:
                         continue
 
@@ -168,7 +175,7 @@ class EmailMonitorService:
                             port=acc.get("port", Config.IMAP_PORT),
                             user=user,
                             password=acc["password"],
-                            timeout=Config.IMAP_TIMEOUT,
+                            timeout=int(_get_setting("imap_timeout", str(Config.IMAP_TIMEOUT))),
                         )
                         client.connect()
                         latency = int((time.time() - start) * 1000)
@@ -285,7 +292,8 @@ class EmailMonitorService:
                 except Exception as e:
                     logger.error("Failed to send daily report: %s", e)
 
-            self._stop_event.wait(Config.CHECK_INTERVAL)
+            check_interval = int(_get_setting("check_interval", str(Config.CHECK_INTERVAL)))
+            self._stop_event.wait(check_interval)
 
         with self._data_lock:
             self.state["running"] = False

@@ -30,6 +30,7 @@
                 <a href="/notifications" class="nav-item">Notificaciones</a>
                 {% if current_user and current_user.role == 'admin' %}
                 <a href="/users" class="nav-item">Usuarios</a>
+                <a href="/settings" class="nav-item">Configuración</a>
                 {% endif %}
                 <a href="/health" class="nav-item">Salud</a>
                 {% if current_user and current_user.role in ('admin', 'operator') %}

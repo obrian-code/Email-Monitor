@@ -19,6 +19,7 @@ from monitor.web.health import health as health_bp
 from monitor.web.api import api as api_bp
 from monitor.auth.routes import auth_bp
 from monitor.web.users import users_bp
+from monitor.web.settings import settings_bp
 
 
 def create_app() -> Flask:
@@ -39,6 +40,7 @@ def create_app() -> Flask:
     app.register_blueprint(api_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(users_bp)
+    app.register_blueprint(settings_bp)
 
     return app
 
