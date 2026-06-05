@@ -56,6 +56,7 @@ email_monitor/
 │       ├── health.py          # Monitor de salud
 │       ├── users.py           # CRUD usuarios
 │       ├── settings.py        # Configuración del bot
+│       ├── audit.py           # Visor de auditoría
 │       └── api.py             # Endpoints REST
 │
 ├── tests/               # 50 tests unitarios (pytest)
@@ -64,7 +65,7 @@ email_monitor/
 │   ├── test_email_client.py
 │   ├── test_notifier.py
 │   └── test_main.py
-├── templates/           # 16 templates HTML
+├── templates/           # 17 templates HTML
 │   ├── base.html        # Layout con sidebar NOC + user info
 │   ├── login.html       # Pantalla de login
 │   ├── index.html       # Dashboard principal
@@ -80,7 +81,8 @@ email_monitor/
 │   ├── user_form.html   # Formulario usuario
 │   ├── notifications.html # Historial de notificaciones
 │   ├── settings.html    # Configuración del bot
-│   └── error.html       # Páginas de error (404, 403, 500)
+│   ├── error.html       # Páginas de error (404, 403, 500)
+│   └── audit.html       # Visor de auditoría
 ├── static/
 │   └── style.css        # Tema NOC con soporte claro/oscuro
 │
@@ -220,6 +222,7 @@ Lee token y chat_id desde la tabla `settings` con fallback a variables de entorn
 | `GET /api/backup` | Descargar backup JSON (admin) |
 | `POST /api/backup/restore` | Restaurar backup (admin) |
 | `POST /api/webhook/test` | Probar webhook (admin) |
+| `POST /api/bot/retry` | Reintentar notificaciones fallidas (admin/operator) |
 
 ## Comandos
 ```bash

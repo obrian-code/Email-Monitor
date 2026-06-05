@@ -179,3 +179,22 @@ DATABASE_URL=postgresql://user:pass@localhost:5432/email_monitor
 - [x] `tests/test_notifier.py` — 5 formatos de notificación según categoría (6 tests)
 - [x] `tests/test_main.py` — Singleton, estado, logs, notificaciones (9 tests)
 - [x] **Total: 50 tests, todos pasando**
+
+---
+
+## 13. UX final ✅
+
+### 13.1 Formato de fecha por navegador
+**`templates/base.html`** — Script JS que convierte todas las fechas con `toLocaleString()` según la configuración regional del navegador. Se aplica mediante clase `format-date` y atributo `data-utc` en todos los templates. Configurable via setting `DATE_FORMAT`.
+
+### 13.2 Selector de rango de fechas
+**`templates/emails.html`** — Inputs `date_from` / `date_to` en el formulario de filtros. Soportado en `email_repository.py` con filtros por `received_at`.
+
+### 13.3 Vista previa del cuerpo del correo
+**`monitor/email/client.py`** + **`monitor/database/models.py`** — Extracción del cuerpo texto plano del email (`_get_body`). Almacenado en columna `body` del modelo `Email`. Vista previa de 200 caracteres al hacer clic en una fila de la tabla.
+
+### 13.4 Auditoría de acciones
+**`monitor/web/audit.py`** + **`templates/audit.html`** — Visor de registros de `audit_logs` con tabla de fecha, usuario, acción, recurso, detalle e IP. Solo accesible para administradores.
+
+### 13.5 Reintento de notificaciones fallidas
+**`monitor/services/monitor_service.py`** — Método `retry_failed_notifications()` que reenvía notificaciones fallidas. Botón en página de notificaciones y endpoint `POST /api/bot/retry`.

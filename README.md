@@ -59,6 +59,7 @@ DATABASE_URL=sqlite:///email_monitor.db
 | `/logs` | Visor de logs en tiempo real |
 | `/users` | CRUD de usuarios (admin) |
 | `/settings` | Configuración del bot (admin) |
+| `/audit` | Registro de auditoría (admin) |
 
 ## API REST
 
@@ -82,6 +83,7 @@ DATABASE_URL=sqlite:///email_monitor.db
 | `GET /api/backup` | Descargar backup JSON (admin) |
 | `POST /api/backup/restore` | Restaurar backup (admin) |
 | `POST /api/webhook/test` | Probar webhook (admin) |
+| `POST /api/bot/retry` | Reintentar notificaciones fallidas (admin/operator) |
 
 ## Estructura
 
@@ -100,7 +102,7 @@ email_monitor/
 │   ├── auth/                 # Login/logout + decoradores de rol + CSRF
 │   └── web/                  # 10 blueprints Flask
 ├── tests/                   # 50 tests (pytest)
-├── templates/                # 16 templates Jinja2 (tema NOC claro/oscuro)
+├── templates/                # 17 templates Jinja2 (tema NOC claro/oscuro)
 ├── static/style.css
 ├── Dockerfile + docker-compose.yml
 ├── setup.bat / setup.sh
