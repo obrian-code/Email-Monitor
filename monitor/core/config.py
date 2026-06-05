@@ -18,6 +18,14 @@ class Config:
     TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN")
     TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 
+    SMTP_SERVER = os.getenv("SMTP_SERVER", "")
+    SMTP_PORT = int(os.getenv("SMTP_PORT", 587))
+    SMTP_TLS = os.getenv("SMTP_TLS", "true").lower() == "true"
+    SMTP_USER = os.getenv("SMTP_USER", "")
+    SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "")
+    SMTP_FROM = os.getenv("SMTP_FROM", "")
+    ALERT_EMAIL_TO = os.getenv("ALERT_EMAIL_TO", "")
+
     MAX_LOGS = 200
     MAX_LOG_SIZE = 5 * 1024 * 1024
     LOG_BACKUP_COUNT = 5
