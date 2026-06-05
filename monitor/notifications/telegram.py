@@ -13,10 +13,18 @@ TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN")
 CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 
 
-def send_telegram_message(text: str) -> None:
+def _fallback_email(subject: str, message: str) -> None:
+    try:
+        from monitor.notifications.email_notifier import send_alert
+        send_alert(subject, message, "WARNING")
+    except Exception as e:
+        logger.error("Fallback email also failed: %s", e)
+
+
+def send_telegram_message(text: str) -> bool:
     if not TELEGRAM_TOKEN or not CHAT_ID:
         logger.warning("Telegram no configurado. No se enviará la notificación.")
-        return
+        return False
 
     url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
 
@@ -30,8 +38,11 @@ def send_telegram_message(text: str) -> None:
         response = requests.post(url, json=payload)
         if response.status_code != 200:
             logger.error(f"Error Telegram: {response.text}")
+            return False
+        return True
     except Exception as e:
         logger.error(f"Excepción Telegram: {e}")
+        return False
 
 
 def notify(email_data: dict, account: dict, category: str) -> None:
@@ -57,4 +68,6 @@ def notify(email_data: dict, account: dict, category: str) -> None:
     )
 
     logger.info(f"Enviando notificación [{category}] a Telegram")
-    send_telegram_message(message)
+    ok = send_telegram_message(message)
+    if not ok and category in ("critical", "bounce"):
+        _fallback_email(f"{category}: {subject}", f"Cuenta: {account['user']}\nDe: {sender}\nAsunto: {subject}")

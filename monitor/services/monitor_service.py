@@ -18,6 +18,7 @@ from monitor.database.repositories import health_repository
 from monitor.email.client import EmailClient
 from monitor.email.classifier import classify_email
 from monitor.notifications.telegram import notify
+from monitor.notifications.email_notifier import send_alert as send_email_alert
 
 logger = logging.getLogger(__name__)
 
@@ -119,6 +120,7 @@ class EmailMonitorService:
         clients: dict[str, EmailClient] = {}
         last_retry: dict[str, float] = {}
         retry_count: dict[str, int] = {}
+        last_email_alert: dict[str, float] = {}
 
         logger.info("Monitor loop started")
 
@@ -171,6 +173,10 @@ class EmailMonitorService:
                         logger.error("Connection failed for %s: %s", user, e)
                         alert_repository.create("ERROR", f"Connection failed: {user} - {e}", user)
                         health_repository.log(acc["id"], "error", error_message=str(e))
+                        now = time.time()
+                        if now - last_email_alert.get(user, 0.0) > 300:
+                            last_email_alert[user] = now
+                            send_email_alert(f"Connection failed: {user}", f"Could not connect to {user} - {e}", "ERROR")
                         continue
 
                 try:
@@ -237,6 +243,10 @@ class EmailMonitorService:
                     retry_count[user] = min(retry_count.get(user, 0) + 1, 10)
                     last_retry[user] = time.time()
                     alert_repository.create("WARNING", f"Connection lost: {user}", user)
+                    now = time.time()
+                    if now - last_email_alert.get(user, 0.0) > 300:
+                        last_email_alert[user] = now
+                        send_email_alert(f"Connection lost: {user}", f"Lost connection to {user} - {e}", "WARNING")
                 except Exception as e:
                     logger.error("Error checking %s: %s", user, e)
                     clients.pop(user, None)
@@ -245,6 +255,10 @@ class EmailMonitorService:
                         self.state["accounts"][user]["error"] = str(e)
                     retry_count[user] = min(retry_count.get(user, 0) + 1, 10)
                     last_retry[user] = time.time()
+                    now = time.time()
+                    if now - last_email_alert.get(user, 0.0) > 300:
+                        last_email_alert[user] = now
+                        send_email_alert(f"Unexpected error: {user}", f"Error processing {user} - {e}", "ERROR")
 
             self._stop_event.wait(Config.CHECK_INTERVAL)
 
