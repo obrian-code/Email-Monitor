@@ -19,6 +19,10 @@ email_monitor/
 ├── app.py                     # Flask dashboard (entry point principal)
 ├── worker.py                  # Bot loop sin web
 │
+├── data/                      # Datos de importación (JSON)
+│   ├── filters.json           # Reglas de clasificación de correos
+│   └── emails.json            # Cuentas IMAP para importación inicial
+│
 ├── monitor/                   # Paquete principal
 │   ├── auth/
 │   │   ├── routes.py          # Login/logout
@@ -126,7 +130,7 @@ Incluye login/logout, decoradores `@login_required`/`@role_required`, y `current
 - Modelos ORM declarativos con `declarative_base`
 - `Session` — sesión scoped thread-safe
 - `init_db()` — crea tablas con `Base.metadata.create_all`
-- `import_from_json()` — migración única desde JSON legacy
+- `import_from_json()` — migración única desde `data/emails.json` y `data/filters.json`
 - CRUD completo retornando `dict` para compatibilidad
 
 ### `monitor/email/classifier.py`

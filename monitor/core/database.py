@@ -84,7 +84,7 @@ def import_from_json(json_path: str | None = None) -> bool:
     if json_path:
         data = _load_json(json_path)
     else:
-        data = _load_json(os.path.join(base_dir, "emails.json"))
+        data = _load_json(os.path.join(base_dir, "data", "emails.json"))
 
     if not data:
         return False
@@ -113,7 +113,7 @@ def import_from_json(json_path: str | None = None) -> bool:
         else:
             logger.info("Accounts already exist (%d), skipping import", existing_count)
 
-    filters_path = os.path.join(base_dir, "filters.json")
+    filters_path = os.path.join(base_dir, "data", "filters.json")
     filters_data = _load_json(filters_path)
     if filters_data:
         existing_count = session.query(Filter).count()

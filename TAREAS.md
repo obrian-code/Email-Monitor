@@ -31,7 +31,7 @@ Plataforma completa de monitoreo y administración de correos IMAP.
 - [x] `scoped_session` thread-safe
 - [x] `DATABASE_URL` configurable vía `.env`
 - [x] Soporte nativo PostgreSQL (solo cambiar URL)
-- [x] Importación automática desde JSON legacy
+- [x] Importación automática desde `data/emails.json` y `data/filters.json` vía `import_from_json()`
 - [x] API pública idéntica (mismas funciones, mismos retornos)
 - [x] Sin cambios en `main.py` ni `app.py`
 
@@ -143,5 +143,5 @@ Plataforma completa de monitoreo y administración de correos IMAP.
 ```bash
 pip install -r requirements.txt
 python app.py        # Dashboard + bot
-python main.py       # Solo bot (sin web)
+python worker.py     # Solo bot (sin web)
 ```

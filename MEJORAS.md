@@ -42,7 +42,7 @@ Se agregaron `requests`, `flask` y `sqlalchemy` que faltaban.
 - `scoped_session` thread-safe
 - `DATABASE_URL` configurable vía `.env`
 - Soporte nativo para PostgreSQL (solo cambiar la URL)
-- Migración automática desde JSON legacy
+- Migración automática desde `data/emails.json` y `data/filters.json` vía `import_from_json()`
 - Todas las funciones CRUD retornan `dict` (API pública sin cambios)
 
 ### 3.2 Configuración
