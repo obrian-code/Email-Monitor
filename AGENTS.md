@@ -1,4 +1,4 @@
-# Email Monitor Manager — Contexto para Agentes
+# Email Monitor Manager — Contexto para Agentes IA
 
 ## Descripción
 Plataforma de monitoreo y administración de correos IMAP. Revisa bandejas, clasifica por prioridad, detecta rebotes, notifica vía Telegram y expone dashboard web administrativo.
@@ -11,6 +11,15 @@ Plataforma de monitoreo y administración de correos IMAP. Revisa bandejas, clas
 - SQLAlchemy 2.x (ORM)
 - SQLite3 / PostgreSQL
 - python-dotenv
+
+## Instrucciones para el agente
+- NO modifiques archivos `.md` a menos que se te solicite explícitamente
+- NO modifiques `data/emails.json` ni `.env` — contienen credenciales reales
+- Antes de crear un archivo, verifica si existe uno similar como referencia de estilo
+- Usa logging estándar (`logging`), sin print
+- Los templates usan Jinja2 con clases CSS tipo NOC
+- Los commits deben tener mensajes descriptivos en español
+- Prefiere editar archivos existentes sobre crear nuevos
 
 ## Estructura del proyecto
 
@@ -95,10 +104,10 @@ email_monitor/
 ├── setup.bat / setup.sh
 ├── .github/workflows/ci.yml
 │
-├── AGENTS.md
-├── MEJORAS.md
-├── TAREAS.md
-└── README.md
+├── AGENTS.md            # Este archivo
+├── MEJORAS.md           # Historial de mejoras
+├── TAREAS.md            # Plan de trabajo
+└── README.md            # Documentación general
 ```
 
 ## Base de datos (SQLAlchemy ORM)
@@ -133,7 +142,6 @@ Migración automática desde JSON legacy al iniciar.
 - Funciones sin docstrings
 - Templates Jinja2 con theme NOC (claro/oscuro toggle)
 - Configuración leída desde DB (tabla `settings`) con fallback a `.env`
-- Configuración leída desde DB (tabla `settings`) con fallback a `.env`
 
 ## Archivos clave
 
@@ -145,10 +153,6 @@ Registra 10 blueprints (auth, dashboard, accounts, emails, bounces, alerts, heal
 - `run_bot()` — loop en `threading.Thread`
 - `bot_state` — dict compartido con Flask (stats, cuentas, logs)
 - `start_bot()` / `stop_bot()` — control del hilo - Persiste en SQLAlchemy: emails, bounces, alertas, health
-
-### `app.py`
-Entrada principal. Inicia Flask + bot en background thread.
-Registra 10 blueprints (auth, dashboard, accounts, emails, bounces, alerts, health, filters, logs, users, settings, api).
 
 ### `monitor/core/database.py`
 - Modelos ORM declarativos con `declarative_base`
@@ -223,13 +227,6 @@ Lee token y chat_id desde la tabla `settings` con fallback a variables de entorn
 | `POST /api/backup/restore` | Restaurar backup (admin) |
 | `POST /api/webhook/test` | Probar webhook (admin) |
 | `POST /api/bot/retry` | Reintentar notificaciones fallidas (admin/operator) |
-
-## Comandos
-```bash
-pip install -r requirements.txt
-python app.py           # Dashboard + bot
-python worker.py        # Solo bot
-```
 
 ## Comandos
 ```bash
