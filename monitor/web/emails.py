@@ -1,5 +1,4 @@
 from flask import Blueprint, render_template, request, session, redirect, url_for
-from monitor.auth.decorators import login_required
 from monitor.database.repositories import email_repository
 from monitor.database.repositories import account_repository
 
@@ -48,7 +47,6 @@ def list_emails():
     preview_email = None
     if preview_id:
         from monitor.database.repositories import email_repository as er
-        import json
         preview_email = er.get_by_id(preview_id)
 
     return render_template(

@@ -1,5 +1,4 @@
-from flask import Blueprint, render_template, session, redirect, url_for
-from monitor.auth.decorators import login_required
+from flask import Blueprint, render_template, request, session, redirect, url_for
 from monitor.database.repositories import account_repository
 from monitor.database.repositories import health_repository
 

@@ -20,7 +20,7 @@ def generate_summary() -> str:
     categories = email_repository.get_categories_count()
 
     lines = [
-        f"📊 <b>Resumen diario</b>",
+        "📊 <b>Resumen diario</b>",
         f"Fecha: {datetime.now().strftime('%Y-%m-%d %H:%M')}",
         "",
         f"📧 <b>Cuentas:</b> {len(active)} activas de {len(accounts)}",

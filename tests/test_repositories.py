@@ -1,9 +1,8 @@
-import os
 from datetime import datetime, timedelta
 import pytest
 from monitor.core.database import init_db, get_session, Base
 from monitor.database.repositories import (
-    account_repository, alert_repository, email_repository,
+    account_repository, email_repository,
     bounce_repository, user_repository, filter_repository,
     audit_repository, setting_repository, health_repository,
 )

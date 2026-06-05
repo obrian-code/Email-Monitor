@@ -1,4 +1,3 @@
-import os
 import pytest
 from monitor.core.database import init_db, get_session, Base
 from monitor.database.repositories import account_repository, alert_repository

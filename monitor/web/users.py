@@ -1,5 +1,4 @@
 from flask import Blueprint, render_template, request, flash, redirect, url_for, session
-from monitor.auth.decorators import role_required
 from monitor.auth.csrf import csrf_required
 from monitor.services.auth_service import AuthService
 from monitor.database.repositories import audit_repository

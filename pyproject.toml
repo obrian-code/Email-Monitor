@@ -1,0 +1,10 @@
+[tool.ruff]
+target-version = "py313"
+line-length = 120
+
+[tool.ruff.lint]
+ignore = [
+    "E712",  # SQLAlchemy uses == True/== False for boolean column comparisons
+    "F841",  # Allow unused variables in tests (e.g., mock_session)
+    "E402",  # Allow imports after logger definition
+]

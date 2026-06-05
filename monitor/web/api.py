@@ -5,7 +5,7 @@ import logging
 from flask import Blueprint, request, jsonify, session, Response
 
 logger = logging.getLogger(__name__)
-from monitor.auth.decorators import api_login_required, api_role_required
+from monitor.auth.decorators import api_role_required
 from monitor.database.repositories import account_repository
 from monitor.database.repositories import email_repository
 from monitor.database.repositories import bounce_repository
@@ -186,7 +186,7 @@ def test_webhook():
         return jsonify({"success": False, "error": "URL requerida"}), 400
     try:
         fire("test", {"message": "Prueba de webhook desde el dashboard"})
-        return jsonify({"success": True, "message": f"Webhook enviado a las URLs configuradas"})
+        return jsonify({"success": True, "message": "Webhook enviado a las URLs configuradas"})
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
 

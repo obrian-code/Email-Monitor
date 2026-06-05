@@ -2,7 +2,7 @@ import os
 import hmac
 from functools import wraps
 
-from flask import session, request, abort, flash, redirect, url_for
+from flask import session, request, abort
 
 
 def generate_csrf_token() -> str:

@@ -11,7 +11,7 @@ def get_all(limit: int = 100, offset: int = 0, unresolved_only: bool = False) ->
     try:
         q = session.query(Alert)
         if unresolved_only:
-            q = q.filter(Alert.resolved == False)
+            q = q.filter(Alert.resolved.is_(False))
         alerts = q.order_by(Alert.created_at.desc()).offset(offset).limit(limit).all()
         return [a.to_dict() for a in alerts]
     except Exception as e:
@@ -26,7 +26,7 @@ def count(unresolved_only: bool = False) -> int:
     try:
         q = session.query(Alert)
         if unresolved_only:
-            q = q.filter(Alert.resolved == False)
+            q = q.filter(Alert.resolved.is_(False))
         return q.count()
     except Exception as e:
         logger.error("Error counting alerts: %s", e)
@@ -74,7 +74,7 @@ def resolve(aid: int, resolved_by: str = "") -> bool:
 def count_unresolved() -> int:
     session = get_session()
     try:
-        return session.query(Alert).filter(Alert.resolved == False).count()
+        return session.query(Alert).filter(Alert.resolved.is_(False)).count()
     except Exception as e:
         logger.error("Error counting unresolved alerts: %s", e)
         return 0

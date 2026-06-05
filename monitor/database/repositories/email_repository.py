@@ -126,7 +126,7 @@ def get_daily_counts(days: int = 14) -> list[dict]:
                 cast(Email.received_at, Date).label("day"),
                 func.count(Email.id).label("total"),
             )
-            .filter(Email.received_at != None)
+            .filter(Email.received_at.isnot(None))
             .group_by(cast(Email.received_at, Date))
             .order_by(cast(Email.received_at, Date).desc())
             .limit(days)

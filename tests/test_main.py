@@ -1,5 +1,3 @@
-import threading
-import time
 from monitor.services.monitor_service import EmailMonitorService
 
 
