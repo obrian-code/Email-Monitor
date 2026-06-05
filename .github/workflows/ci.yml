@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Lint with py_compile
+        run: |
+          python -m py_compile app.py
+          python -m py_compile worker.py
+          python -m py_compile monitor/core/config.py
+          python -m py_compile monitor/core/database.py
+          python -m py_compile monitor/core/logging.py
+          python -m py_compile monitor/database/models.py
+          python -m py_compile monitor/email/client.py
+          python -m py_compile monitor/email/classifier.py
+          python -m py_compile monitor/notifications/telegram.py
+          python -m py_compile monitor/services/monitor_service.py
+          python -m py_compile monitor/services/account_service.py
+          python -m py_compile monitor/services/auth_service.py
+          python -m py_compile monitor/web/dashboard.py
+          python -m py_compile monitor/web/accounts.py
+          python -m py_compile monitor/web/emails.py
+          python -m py_compile monitor/web/alerts.py
+          python -m py_compile monitor/web/filters.py
+          python -m py_compile monitor/web/health.py
+          python -m py_compile monitor/web/api.py
+          python -m py_compile monitor/auth/routes.py
+          python -m py_compile monitor/auth/decorators.py

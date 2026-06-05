@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <h1>⚠️ Centro de alertas</h1>
+    <a href="/alerts?unresolved={% if unresolved_only %}0{% else %}1{% endif %}" class="btn">
+        {% if unresolved_only %}Mostrar todas{% else %}Solo sin resolver{% endif %}
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if alerts %}
+        <div class="alert-feed">
+            {% for a in alerts %}
+            <div class="alert-item alert-{{ a.level.lower() }}">
+                <span class="alert-level tag tag-{{ a.level.lower() }}">{{ a.level }}</span>
+                <span class="alert-msg">{{ a.message }}</span>
+                <span class="alert-account">{{ a.account }}</span>
+                <span class="alert-time">{{ a.created_at }}</span>
+                {% if not a.resolved %}
+                <form method="POST" action="/alerts/{{ a.id }}/resolve" style="display:inline">
+                    <button type="submit" class="btn btn-sm btn-success">Resolver</button>
+                </form>
+                {% else %}
+                <span class="tag tag-ok">Resuelto</span>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="empty">
+            {% if unresolved_only %}
+            No hay alertas sin resolver
+            {% else %}
+            No hay alertas registradas
+            {% endif %}
+        </p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

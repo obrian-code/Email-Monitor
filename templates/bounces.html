@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <h1>🚫 Rebotes detectados</h1>
+    <form method="GET" class="search-form">
+        <input type="text" name="search" class="form-input" placeholder="Buscar por remitente o asunto..."
+               value="{{ search }}">
+        <button type="submit" class="btn">Buscar</button>
+        {% if search %}
+        <a href="/bounces" class="btn">Limpiar</a>
+        {% endif %}
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if bounces %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Cuenta</th>
+                    <th>Remitente</th>
+                    <th>Asunto</th>
+                    <th>Detectado</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in bounces %}
+                <tr class="log-error">
+                    <td>{{ loop.index }}</td>
+                    <td>{{ b.account_email or '-' }}</td>
+                    <td>{{ b.sender }}</td>
+                    <td>{{ b.subject }}</td>
+                    <td>{{ b.detected_at }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="empty">
+            {% if search %}
+            Sin resultados para "{{ search }}"
+            {% else %}
+            No se han detectado rebotes
+            {% endif %}
+        </p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

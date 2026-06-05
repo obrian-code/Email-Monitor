@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <h1>🔧 Gestión de filtros</h1>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST" action="/filters/save" class="form">
+            <div class="filter-section">
+                <h3>🚨 Prioridad Crítica</h3>
+                <p class="hint">Palabras en el asunto que clasifican como crítico</p>
+                <div class="tag-list" id="critical-list">
+                    {% for w in filters.priority.critical %}
+                    <span class="tag-editable">{{ w }}<input type="hidden" name="critical" value="{{ w }}"><span class="tag-remove" onclick="this.parentElement.remove()">×</span></span>
+                    {% endfor %}
+                </div>
+                <div class="tag-input-row">
+                    <input type="text" class="form-input tag-input" placeholder="Agregar palabra..." data-target="critical">
+                    <button type="button" class="btn btn-sm" onclick="addTag('critical')">+</button>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <h3>💰 Prioridad Alta (Pagos)</h3>
+                <p class="hint">Palabras en el asunto que clasifican como pago</p>
+                <div class="tag-list" id="high-list">
+                    {% for w in filters.priority.high %}
+                    <span class="tag-editable">{{ w }}<input type="hidden" name="high" value="{{ w }}"><span class="tag-remove" onclick="this.parentElement.remove()">×</span></span>
+                    {% endfor %}
+                </div>
+                <div class="tag-input-row">
+                    <input type="text" class="form-input tag-input" placeholder="Agregar palabra..." data-target="high">
+                    <button type="button" class="btn btn-sm" onclick="addTag('high')">+</button>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <h3>🧑‍💼 Clientes</h3>
+                <p class="hint">Palabras en el asunto que clasifican como cliente</p>
+                <div class="tag-list" id="client-list">
+                    {% for w in filters.priority.client %}
+                    <span class="tag-editable">{{ w }}<input type="hidden" name="client" value="{{ w }}"><span class="tag-remove" onclick="this.parentElement.remove()">×</span></span>
+                    {% endfor %}
+                </div>
+                <div class="tag-input-row">
+                    <input type="text" class="form-input tag-input" placeholder="Agregar palabra..." data-target="client">
+                    <button type="button" class="btn btn-sm" onclick="addTag('client')">+</button>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <h3>🔁 Rebotes</h3>
+                <p class="hint">Patrones de correos no entregados</p>
+                <div class="filter-subsection">
+                    <label>Asuntos:</label>
+                    <div class="tag-list" id="bounce_subjects-list">
+                        {% for w in filters.bounce.subjects %}
+                        <span class="tag-editable">{{ w }}<input type="hidden" name="bounce_subjects" value="{{ w }}"><span class="tag-remove" onclick="this.parentElement.remove()">×</span></span>
+                        {% endfor %}
+                    </div>
+                    <div class="tag-input-row">
+                        <input type="text" class="form-input tag-input" placeholder="Asunto..." data-target="bounce_subjects">
+                        <button type="button" class="btn btn-sm" onclick="addTag('bounce_subjects')">+</button>
+                    </div>
+                </div>
+                <div class="filter-subsection">
+                    <label>Remitentes:</label>
+                    <div class="tag-list" id="bounce_senders-list">
+                        {% for w in filters.bounce.senders %}
+                        <span class="tag-editable">{{ w }}<input type="hidden" name="bounce_senders" value="{{ w }}"><span class="tag-remove" onclick="this.parentElement.remove()">×</span></span>
+                        {% endfor %}
+                    </div>
+                    <div class="tag-input-row">
+                        <input type="text" class="form-input tag-input" placeholder="Remitente..." data-target="bounce_senders">
+                        <button type="button" class="btn btn-sm" onclick="addTag('bounce_senders')">+</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <h3>🚫 Ignorar</h3>
+                <div class="filter-subsection">
+                    <label>Asuntos:</label>
+                    <div class="tag-list" id="ignore_subjects-list">
+                        {% for w in filters.ignore.subjects %}
+                        <span class="tag-editable">{{ w }}<input type="hidden" name="ignore_subjects" value="{{ w }}"><span class="tag-remove" onclick="this.parentElement.remove()">×</span></span>
+                        {% endfor %}
+                    </div>
+                    <div class="tag-input-row">
+                        <input type="text" class="form-input tag-input" placeholder="Asunto..." data-target="ignore_subjects">
+                        <button type="button" class="btn btn-sm" onclick="addTag('ignore_subjects')">+</button>
+                    </div>
+                </div>
+                <div class="filter-subsection">
+                    <label>Remitentes:</label>
+                    <div class="tag-list" id="ignore_senders-list">
+                        {% for w in filters.ignore.senders %}
+                        <span class="tag-editable">{{ w }}<input type="hidden" name="ignore_senders" value="{{ w }}"><span class="tag-remove" onclick="this.parentElement.remove()">×</span></span>
+                        {% endfor %}
+                    </div>
+                    <div class="tag-input-row">
+                        <input type="text" class="form-input tag-input" placeholder="Remitente..." data-target="ignore_senders">
+                        <button type="button" class="btn btn-sm" onclick="addTag('ignore_senders')">+</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <h3>Remitentes confiables</h3>
+                <div class="tag-list" id="trusted-list">
+                    {% for w in filters.senders.trusted %}
+                    <span class="tag-editable">{{ w }}<input type="hidden" name="trusted" value="{{ w }}"><span class="tag-remove" onclick="this.parentElement.remove()">×</span></span>
+                    {% endfor %}
+                </div>
+                <div class="tag-input-row">
+                    <input type="text" class="form-input tag-input" placeholder="Remitente..." data-target="trusted">
+                    <button type="button" class="btn btn-sm" onclick="addTag('trusted')">+</button>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <h3>Remitentes clientes</h3>
+                <div class="tag-list" id="clients-list">
+                    {% for w in filters.senders.clients %}
+                    <span class="tag-editable">{{ w }}<input type="hidden" name="clients" value="{{ w }}"><span class="tag-remove" onclick="this.parentElement.remove()">×</span></span>
+                    {% endfor %}
+                </div>
+                <div class="tag-input-row">
+                    <input type="text" class="form-input tag-input" placeholder="Remitente..." data-target="clients">
+                    <button type="button" class="btn btn-sm" onclick="addTag('clients')">+</button>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Guardar filtros</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function addTag(target) {
+    const input = document.querySelector(`.tag-input[data-target="${target}"]`);
+    const list = document.getElementById(`${target}-list`);
+    if (!input || !list) return;
+    const val = input.value.trim();
+    if (!val) return;
+    const span = document.createElement('span');
+    span.className = 'tag-editable';
+    span.innerHTML = `${val}<input type="hidden" name="${target}" value="${val}"><span class="tag-remove" onclick="this.parentElement.remove()">×</span>`;
+    list.appendChild(span);
+    input.value = '';
+}
+document.querySelectorAll('.tag-input').forEach(inp => {
+    inp.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            addTag(this.dataset.target);
+        }
+    });
+});
+</script>
+{% endblock %}

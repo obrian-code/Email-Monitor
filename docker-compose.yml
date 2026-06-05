@@ -1,0 +1,14 @@
+services:
+  email-monitor:
+    build: .
+    container_name: email-monitor
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./email_monitor.db:/app/email_monitor.db
+      - ./filters.json:/app/filters.json
+      - ./app.log:/app/app.log
+      - ./.env:/app/.env
+    environment:
+      - TZ=America/Argentina/Buenos_Aires
+    restart: unless-stopped

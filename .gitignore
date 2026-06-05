@@ -1,0 +1,13 @@
+*.pyc
+__pycache__/
+.env
+email_monitor.db
+app.log
+logs/
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+test_*.db
+*.db-*

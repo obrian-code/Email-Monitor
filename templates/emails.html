@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <h1>📨 Correos recibidos</h1>
+    <form method="GET" class="search-form">
+        <input type="text" name="search" class="form-input" placeholder="Buscar..."
+               value="{{ search }}">
+        <select name="account_id" class="form-input form-select">
+            <option value="">Todas las cuentas</option>
+            {% for a in accounts %}
+            <option value="{{ a.id }}" {% if account_id and account_id|string == a.id|string %}selected{% endif %}>
+                {{ a.user }}
+            </option>
+            {% endfor %}
+        </select>
+        <select name="category" class="form-input form-select">
+            <option value="">Todas las categorías</option>
+            {% for c in ['critical', 'high', 'client', 'normal', 'bounce'] %}
+            <option value="{{ c }}" {% if category == c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn">Filtrar</button>
+        {% if search or account_id or category %}
+        <a href="/emails" class="btn">Limpiar</a>
+        {% endif %}
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if emails %}
+        <p class="result-count">{{ total }} correos encontrados</p>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Cuenta</th>
+                    <th>Remitente</th>
+                    <th>Asunto</th>
+                    <th>Categoría</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for e in emails %}
+                <tr>
+                    <td>{{ e.received_at or e.processed_at or '-' }}</td>
+                    <td>{{ e.account_email or '-' }}</td>
+                    <td>{{ e.sender }}</td>
+                    <td>{{ e.subject }}</td>
+                    <td>
+                        {% if e.category %}
+                        <span class="cat-badge cat-{{ e.category }}">{{ e.category }}</span>
+                        {% else %}
+                        -
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% if total_pages > 1 %}
+        <div class="pagination">
+            {% if page > 1 %}
+            <a href="?page={{ page - 1 }}{% if account_id %}&account_id={{ account_id }}{% endif %}{% if category %}&category={{ category }}{% endif %}{% if search %}&search={{ search }}{% endif %}" class="btn btn-sm">← Anterior</a>
+            {% endif %}
+            <span class="page-info">Página {{ page }} de {{ total_pages }}</span>
+            {% if page < total_pages %}
+            <a href="?page={{ page + 1 }}{% if account_id %}&account_id={{ account_id }}{% endif %}{% if category %}&category={{ category }}{% endif %}{% if search %}&search={{ search }}{% endif %}" class="btn btn-sm">Siguiente →</a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% else %}
+        <p class="empty">No hay correos registrados</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

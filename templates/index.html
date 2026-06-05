@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <h1>Dashboard</h1>
+    <div class="header-actions">
+        <span class="update-info" id="update-info">Actualizado: --</span>
+    </div>
+</div>
+
+<div class="noc-grid">
+    <div class="noc-card noc-card-primary">
+        <div class="noc-card-label">Cuentas</div>
+        <div class="noc-card-value">{{ stats.active_accounts }}</div>
+        <div class="noc-card-sub">activas de {{ stats.total_accounts }}</div>
+    </div>
+    <div class="noc-card noc-card-success">
+        <div class="noc-card-label">Conectadas</div>
+        <div class="noc-card-value" id="connected-count">{{ health|selectattr('status', 'equalto', 'connected')|list|length }}</div>
+        <div class="noc-card-sub">última verificación</div>
+    </div>
+    <div class="noc-card noc-card-danger">
+        <div class="noc-card-label">Con error</div>
+        <div class="noc-card-value" id="error-count">{{ health|selectattr('status', 'ne', 'connected')|selectattr('status', 'ne', 'unknown')|list|length }}</div>
+        <div class="noc-card-sub">requieren atención</div>
+    </div>
+    <div class="noc-card noc-card-warning">
+        <div class="noc-card-label">Rebotes</div>
+        <div class="noc-card-value">{{ stats.total_bounces }}</div>
+        <div class="noc-card-sub">totales detectados</div>
+    </div>
+    <div class="noc-card noc-card-info">
+        <div class="noc-card-label">Correos hoy</div>
+        <div class="noc-card-value">{{ stats.today_emails }}</div>
+        <div class="noc-card-sub">procesados</div>
+    </div>
+    <div class="noc-card noc-card-secondary">
+        <div class="noc-card-label">Alertas</div>
+        <div class="noc-card-value">{{ stats.alerts_unresolved }}</div>
+        <div class="noc-card-sub">sin resolver</div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-2">
+        <div class="card">
+            <div class="card-title">📋 Estado de cuentas</div>
+            <div class="card-body">
+                {% if health %}
+                <div class="account-list">
+                    {% for h in health %}
+                    <div class="account-row">
+                        <span class="status-led {% if h.status == 'connected' %}led-green{% elif h.status == 'error' or h.status == 'timeout' %}led-red{% else %}led-yellow{% endif %}"></span>
+                        <span class="account-name">{{ h.user }}</span>
+                        <span class="account-meta">
+                            {% if h.last_check %}
+                            {{ h.last_check }}
+                            {% else %}
+                            --
+                            {% endif %}
+                        </span>
+                        {% if h.latency_ms and h.status == 'connected' %}
+                        <span class="account-latency">{{ h.latency_ms }}ms</span>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="empty">No hay cuentas configuradas</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-2">
+        <div class="card">
+            <div class="card-title">⚠️ Alertas recientes</div>
+            <div class="card-body">
+                {% if alerts %}
+                <div class="alert-feed">
+                    {% for a in alerts %}
+                    <div class="alert-item alert-{{ a.level.lower() }}">
+                        <span class="alert-level">{{ a.level }}</span>
+                        <span class="alert-msg">{{ a.message }}</span>
+                        <span class="alert-time">{{ a.created_at }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="empty">Sin alertas activas</p>
+                {% endif %}
+            </div>
+            <div class="card-footer">
+                <a href="/alerts" class="btn-link">Ver todas las alertas →</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-title">📊 Categorías</div>
+    <div class="card-body">
+        {% if stats.categories %}
+        <div class="cat-bars">
+            {% set total = stats.categories.values()|sum %}
+            {% for cat, count in stats.categories.items()|sort(attribute='1', reverse=True) %}
+            {% set pct = (count / total * 100)|round %}
+            <div class="cat-bar-row">
+                <span class="cat-bar-label">{{ cat }}</span>
+                <div class="cat-bar-track">
+                    <div class="cat-bar-fill cat-fill-{{ cat }}" style="width: {{ pct }}%"></div>
+                </div>
+                <span class="cat-bar-count">{{ count }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="empty">Sin datos aún</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-title">📋 Últimos eventos</div>
+    <div class="card-body">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Hora</th>
+                    <th>Nivel</th>
+                    <th>Mensaje</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in state.logs[-15:]|reverse %}
+                <tr class="log-{{ log.level.lower() }}">
+                    <td>{{ log.time }}</td>
+                    <td><span class="tag tag-{{ log.level.lower() }}">{{ log.level }}</span></td>
+                    <td>{{ log.message }}</td>
+                </tr>
+                {% endfor %}
+                {% if not state.logs %}
+                <tr><td colspan="3" class="empty">Sin eventos</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function updateTimestamp() {
+        const now = new Date();
+        document.getElementById('update-info').textContent =
+            'Actualizado: ' + now.toLocaleTimeString();
+    }
+    setInterval(updateTimestamp, 1000);
+    updateTimestamp();
+
+    async function refreshStats() {
+        try {
+            const res = await fetch('/api/health');
+            const data = await res.json();
+            const connected = data.filter(h => h.status === 'connected').length;
+            const errors = data.filter(h => h.status !== 'connected' && h.status !== 'unknown').length;
+            document.getElementById('connected-count').textContent = connected;
+            document.getElementById('error-count').textContent = errors;
+        } catch (e) {}
+    }
+    setInterval(refreshStats, 10000);
+</script>
+{% endblock %}

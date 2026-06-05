@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <h1>Cuentas IMAP</h1>
+    <a href="/accounts/new" class="btn btn-primary">+ Nueva Cuenta</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if accounts %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Usuario</th>
+                    <th>Servidor</th>
+                    <th>Estado</th>
+                    <th>Latencia</th>
+                    <th>Última revisión</th>
+                    <th>Activa</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for acc in accounts %}
+                {% set h = health.get(acc.user, {}) %}
+                <tr>
+                    <td><strong>{{ acc.user }}</strong></td>
+                    <td>{{ acc.server }}:{{ acc.port }}</td>
+                    <td>
+                        {% if h.status == 'connected' %}
+                        <span class="tag tag-ok">Conectado</span>
+                        {% elif h.status == 'error' or h.status == 'timeout' %}
+                        <span class="tag tag-error">Error</span>
+                        {% else %}
+                        <span class="tag tag-stop">Desconocido</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ h.latency_ms or '-' }}ms</td>
+                    <td>{{ h.last_check or '-' }}</td>
+                    <td>
+                        {% if acc.active %}
+                        <span class="tag tag-ok">Sí</span>
+                        {% else %}
+                        <span class="tag tag-stop">No</span>
+                        {% endif %}
+                    </td>
+                    <td class="actions">
+                        <a href="/accounts/{{ acc.id }}/edit" class="btn btn-sm">Editar</a>
+                        <form method="POST" action="/accounts/{{ acc.id }}/delete" style="display:inline">
+                            <button type="submit" class="btn btn-sm btn-danger"
+                                    onclick="return confirm('¿Eliminar cuenta {{ acc.user }}?')">Eliminar</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="empty">No hay cuentas configuradas. <a href="/accounts/new">Agrega la primera</a></p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

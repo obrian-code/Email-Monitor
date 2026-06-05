@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <h1>{% if account %}Editar cuenta{% else %}Nueva cuenta{% endif %}</h1>
+    <a href="/accounts" class="btn">← Volver</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST" class="form">
+            <div class="form-group">
+                <label>Usuario (email)*</label>
+                <input type="email" name="user" class="form-input" required
+                       value="{{ account.user if account else '' }}"
+                       placeholder="correo@empresa.com">
+            </div>
+            <div class="form-group">
+                <label>Contraseña*</label>
+                <input type="password" name="password" class="form-input" required
+                       value="{{ account.password if account else '' }}"
+                       placeholder="Contraseña o app password">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Servidor IMAP</label>
+                    <input type="text" name="server" class="form-input"
+                           value="{{ account.server if account else 'imap.gmail.com' }}">
+                </div>
+                <div class="form-group">
+                    <label>Puerto</label>
+                    <input type="number" name="port" class="form-input"
+                           value="{{ account.port if account else 993 }}" style="width:100px">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="active" value="1"
+                           {% if not account or account.active %}checked{% endif %}>
+                    Cuenta activa
+                </label>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    {% if account %}Guardar cambios{% else %}Crear cuenta{% endif %}
+                </button>
+                <a href="/accounts" class="btn">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

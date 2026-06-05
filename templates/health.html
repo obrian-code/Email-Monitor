@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <h1>🩺 Monitor de salud</h1>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if health %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Cuenta</th>
+                    <th>Estado</th>
+                    <th>Latencia</th>
+                    <th>Último chequeo</th>
+                    <th>Activa</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for h in health %}
+                <tr>
+                    <td><strong>{{ h.user }}</strong></td>
+                    <td>
+                        {% if h.status == 'connected' %}
+                        <span class="tag tag-ok">🟢 Conectado</span>
+                        {% elif h.status == 'error' %}
+                        <span class="tag tag-error">🔴 Error</span>
+                        {% elif h.status == 'timeout' %}
+                        <span class="tag tag-warning">🟡 Timeout</span>
+                        {% else %}
+                        <span class="tag tag-stop">⚪ Desconocido</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if h.latency_ms and h.status == 'connected' %}
+                        <span class="latency">{{ h.latency_ms }}ms</span>
+                        {% else %}
+                        -
+                        {% endif %}
+                    </td>
+                    <td>{{ h.last_check or '-' }}</td>
+                    <td>
+                        {% if h.active %}
+                        <span class="tag tag-ok">Sí</span>
+                        {% else %}
+                        <span class="tag tag-stop">No</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="empty">No hay datos de salud disponibles</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

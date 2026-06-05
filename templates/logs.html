@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <h1>📋 Registros</h1>
+    <div class="filter-bar">
+        <a href="/logs" class="btn {% if not current_level %}btn-active{% endif %}">Todos</a>
+        <a href="/logs?level=ERROR" class="btn {% if current_level == 'ERROR' %}btn-active{% endif %}">Errores</a>
+        <a href="/logs?level=WARNING" class="btn {% if current_level == 'WARNING' %}btn-active{% endif %}">Advertencias</a>
+        <a href="/logs?level=INFO" class="btn {% if current_level == 'INFO' %}btn-active{% endif %}">Info</a>
+        <a href="/logs?level=DEBUG" class="btn {% if current_level == 'DEBUG' %}btn-active{% endif %}">Debug</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Hora</th>
+                    <th>Nivel</th>
+                    <th>Mensaje</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs|reverse %}
+                <tr class="log-{{ log.level.lower() }}">
+                    <td>{{ log.time }}</td>
+                    <td><span class="tag tag-{{ log.level.lower() }}">{{ log.level }}</span></td>
+                    <td>{{ log.message }}</td>
+                </tr>
+                {% endfor %}
+                {% if not logs %}
+                <tr><td colspan="3" class="empty">Sin registros</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
