@@ -101,14 +101,19 @@ def bounces():
 @dashboard.route("/notifications")
 @login_required
 def notifications():
-    type_filter = request.args.get("type", "")
+    type_filter = request.args.get("type", "").lower()
     monitor = EmailMonitorService()
     state = monitor.get_state()
     all_notifications = state.get("notifications", [])
 
     if type_filter:
-        filtered = [n for n in all_notifications if n.get("type", "").lower() == type_filter.lower()]
+        filtered = [n for n in all_notifications if n.get("type", "").lower() == type_filter]
     else:
         filtered = all_notifications
 
-    return render_template("notifications.html", notifications=filtered, current_type=type_filter)
+    counts = {"total": len(all_notifications)}
+    for n in all_notifications:
+        t = n.get("type", "normal")
+        counts[t] = counts.get(t, 0) + 1
+
+    return render_template("notifications.html", notifications=filtered, current_type=type_filter, counts=counts)

@@ -1,60 +1,176 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="noc-header">
-    <h1>Notificaciones del Bot</h1>
+<style>
+.notif-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+}
+.notif-stat {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.notif-stat:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+}
+.notif-stat.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+}
+.notif-stat .count {
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+.notif-stat .label {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+.notif-feed {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+.notif-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    border-left: 4px solid var(--border);
+    transition: background 0.15s;
+}
+.notif-card:hover {
+    background: var(--hover-bg);
+}
+.notif-card.type-critical { border-left-color: #ef4444; }
+.notif-card.type-error    { border-left-color: #f97316; }
+.notif-card.type-high     { border-left-color: #eab308; }
+.notif-card.type-client   { border-left-color: #22c55e; }
+.notif-card.type-bounce   { border-left-color: #a855f7; }
+.notif-card.type-warning  { border-left-color: #f97316; }
+.notif-card.type-normal   { border-left-color: #3b82f6; }
+
+.notif-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+    background: var(--hover-bg);
+}
+.type-critical .notif-icon { background: #fef2f2; color: #ef4444; }
+.type-error    .notif-icon { background: #fff7ed; color: #f97316; }
+.type-high     .notif-icon { background: #fefce8; color: #eab308; }
+.type-client   .notif-icon { background: #f0fdf4; color: #22c55e; }
+.type-bounce   .notif-icon { background: #faf5ff; color: #a855f7; }
+.type-warning  .notif-icon { background: #fff7ed; color: #f97316; }
+.type-normal   .notif-icon { background: #eff6ff; color: #3b82f6; }
+
+.notif-body {
+    flex: 1;
+    min-width: 0;
+}
+.notif-body .notif-msg {
+    font-size: 0.9rem;
+    margin: 0 0 0.2rem;
+    word-break: break-word;
+}
+.notif-body .notif-meta {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+.notif-body .notif-meta span {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+.notif-status {
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 12px;
+    font-weight: 600;
+}
+.notif-status.sent  { background: #dcfce7; color: #166534; }
+.notif-status.fail  { background: #fef2f2; color: #991b1b; }
+body.dark .notif-status.sent  { background: #052e16; color: #86efac; }
+body.dark .notif-status.fail  { background: #450a0a; color: #fca5a5; }
+
+.filter-bar {
+    margin-bottom: 1.25rem;
+}
+</style>
+
+<div class="page-header">
+    <h1>🔔 Notificaciones del Bot</h1>
     <p class="noc-subtitle">Historial de mensajes enviados por Telegram</p>
 </div>
 
-<div class="filter-bar">
-    <a href="/notifications" class="filter-btn {% if not current_type %}active{% endif %}">Todas</a>
-    <a href="/notifications?type=critical" class="filter-btn {% if current_type == 'critical' %}active{% endif %}">Criticas</a>
-    <a href="/notifications?type=high" class="filter-btn {% if current_type == 'high' %}active{% endif %}">Altas</a>
-    <a href="/notifications?type=client" class="filter-btn {% if current_type == 'client' %}active{% endif %}">Clientes</a>
-    <a href="/notifications?type=bounce" class="filter-btn {% if current_type == 'bounce' %}active{% endif %}">Rebotes</a>
-    <a href="/notifications?type=error" class="filter-btn {% if current_type == 'error' %}active{% endif %}">Errores</a>
-    <a href="/notifications?type=warning" class="filter-btn {% if current_type == 'warning' %}active{% endif %}">Advertencias</a>
+<div class="notif-summary">
+    {% for key, label in [('total','Todas'), ('critical','Críticas'), ('high','Altas'), ('client','Clientes'), ('bounce','Rebotes'), ('error','Errores'), ('warning','Advertencias'), ('normal','Normales')] %}
+    <a href="/notifications{% if key != 'total' %}?type={{ key }}{% endif %}"
+       class="notif-stat {% if current_type == key or (key == 'total' and not current_type) %}active{% endif %}">
+        <div class="count">{{ counts.get(key, 0) }}</div>
+        <div class="label">{{ label }}</div>
+    </a>
+    {% endfor %}
 </div>
 
 <div class="card">
-    <div class="card-header">
-        <span>Ultimas {{ notifications|length }} notificaciones</span>
-    </div>
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Hora</th>
-                <th>Tipo</th>
-                <th>Cuenta</th>
-                <th>Mensaje</th>
-                <th>Estado</th>
-            </tr>
-        </thead>
-        <tbody>
+    <div class="card-body">
+        {% if notifications %}
+        <div class="notif-feed">
             {% for n in notifications %}
-            <tr>
-                <td class="cell-time">{{ n.time }}</td>
-                <td>
-                    <span class="category-badge category-{{ n.type }}">
-                        {% if n.type == 'critical' %}🚨{% elif n.type == 'high' %}💰{% elif n.type == 'client' %}🧑‍💼{% elif n.type == 'bounce' %}🚫{% elif n.type == 'error' %}❌{% elif n.type == 'warning' %}⚠️{% else %}📩{% endif %}
-                        {{ n.type }}
-                    </span>
-                </td>
-                <td>{{ n.account }}</td>
-                <td class="cell-msg">{{ n.message }}</td>
-                <td>
-                    {% if n.status == 'sent' %}
-                    <span class="status-ok">✅ Enviado</span>
-                    {% else %}
-                    <span class="status-fail">❌ Fallo</span>
-                    {% endif %}
-                </td>
-            </tr>
-            {% else %}
-            <tr>
-                <td colspan="5" class="empty-state">No hay notificaciones aun</td>
-            </tr>
+            <div class="notif-card type-{{ n.type }}">
+                <div class="notif-icon">
+                    {% if n.type == 'critical' %}🚨
+                    {% elif n.type == 'high' %}💰
+                    {% elif n.type == 'client' %}🧑‍💼
+                    {% elif n.type == 'bounce' %}🚫
+                    {% elif n.type == 'error' %}❌
+                    {% elif n.type == 'warning' %}⚠️
+                    {% else %}📩{% endif %}
+                </div>
+                <div class="notif-body">
+                    <p class="notif-msg">{{ n.message }}</p>
+                    <div class="notif-meta">
+                        <span>🕐 {{ n.time }}</span>
+                        {% if n.account %}<span>📋 {{ n.account }}</span>{% endif %}
+                        <span>🏷️ {{ n.type }}</span>
+                    </div>
+                </div>
+                <div class="notif-status {{ 'sent' if n.status == 'sent' else 'fail' }}">
+                    {{ '✅ Enviado' if n.status == 'sent' else '❌ Falló' }}
+                </div>
+            </div>
             {% endfor %}
-        </tbody>
-    </table>
+        </div>
+        {% else %}
+        <p class="empty">
+            {% if current_type %}
+            No hay notificaciones del tipo "{{ current_type }}"
+            {% else %}
+            No hay notificaciones registradas aún
+            {% endif %}
+        </p>
+        {% endif %}
+    </div>
 </div>
 {% endblock %}
