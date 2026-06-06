@@ -26,8 +26,8 @@
                     <td>{{ e.username }}</td>
                     <td><span class="tag tag-{{ 'ok' if e.action in ('create','resolve') else 'warn' if e.action == 'update' else 'danger' }}">{{ e.action }}</span></td>
                     <td>{{ e.resource }}{% if e.resource_id %} #{{ e.resource_id }}{% endif %}</td>
-                    <td class="cell-msg" style="max-width:300px">{{ e.details }}</td>
-                    <td style="font-size:0.8rem;color:var(--text-secondary)">{{ e.ip_address }}</td>
+                    <td class="cell-msg">{{ e.details }}</td>
+                    <td class="cell-subtle">{{ e.ip_address }}</td>
                 </tr>
                 {% else %}
                 <tr>

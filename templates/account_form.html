@@ -29,8 +29,8 @@
                 </div>
                 <div class="form-group">
                     <label>Puerto</label>
-                    <input type="number" name="port" class="form-input"
-                           value="{{ account.port if account else 993 }}" style="width:100px">
+                    <input type="number" name="port" class="form-input port-input"
+                           value="{{ account.port if account else 993 }}">
                 </div>
             </div>
             <div class="form-group">
@@ -47,7 +47,7 @@
                 </button>
                 <a href="/accounts" class="btn">Cancelar</a>
             </div>
-            <div id="test-result" style="margin-top:12px;display:none"></div>
+            <div id="test-result" class="test-result"></div>
         </form>
     </div>
 </div>

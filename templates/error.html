@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% block content %}
-<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60vh;text-align:center;">
-    <div style="font-size:5rem;font-weight:800;line-height:1;margin-bottom:0.5rem;color:var(--accent);">{{ code }}</div>
-    <h2 style="margin:0 0 0.5rem;">{{ title }}</h2>
-    <p style="color:var(--text-secondary);max-width:400px;margin:0 0 1.5rem;">{{ message }}</p>
+<div class="error-page">
+    <div class="error-code">{{ code }}</div>
+    <h2 class="error-title">{{ title }}</h2>
+    <p class="error-message">{{ message }}</p>
     <a href="/" class="btn btn-primary">Volver al Dashboard</a>
 </div>
 {% endblock %}

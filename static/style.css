@@ -1176,8 +1176,31 @@ body {
 
 .form-actions-bar {
     display: flex;
-    gap: 0.75rem;
-    padding: 1.25rem 0;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.5rem 0;
+    margin-top: 0.5rem;
+}
+
+.form-actions-bar .btn-lg {
+    min-width: 200px;
+    justify-content: center;
+}
+
+.settings-save {
+    grid-column: 1 / -1;
+}
+
+.save-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+    padding-top: 0.5rem;
+}
+
+.save-actions .btn-lg {
+    min-width: 200px;
+    justify-content: center;
 }
 
 .divider {
@@ -1914,4 +1937,77 @@ a:hover {
     .card-body {
         padding: 1rem;
     }
+}
+
+/* ── Emails ── */
+.date-input {
+    width: auto;
+}
+
+.email-sender {
+    color: var(--text-secondary);
+    margin-left: 0.5rem;
+}
+
+.email-divider {
+    border-color: var(--border);
+    margin: 0.5rem 0;
+}
+
+/* ── Utility inline helpers ── */
+.inline-form {
+    display: inline;
+}
+
+.port-input {
+    width: 100px;
+}
+
+.test-result {
+    margin-top: 12px;
+    display: none;
+}
+
+.cell-msg {
+    max-width: 300px;
+}
+
+.cell-subtle {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.error-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 60vh;
+    text-align: center;
+}
+
+.error-code {
+    font-size: 5rem;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+    color: var(--accent);
+}
+
+.error-title {
+    margin: 0 0 0.5rem;
+}
+
+.error-message {
+    color: var(--text-secondary);
+    max-width: 400px;
+    margin: 0 0 1.5rem;
+}
+
+.hidden {
+    display: none;
+}
+
+.mt-1 {
+    margin-top: 1rem;
 }

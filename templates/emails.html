@@ -41,8 +41,8 @@
             <option value="{{ c }}" {% if category == c %}selected{% endif %}>{{ c }}</option>
             {% endfor %}
         </select>
-        <input type="date" name="date_from" class="form-input" value="{{ date_from }}" style="width:auto" title="Desde">
-        <input type="date" name="date_to" class="form-input" value="{{ date_to }}" style="width:auto" title="Hasta">
+        <input type="date" name="date_from" class="form-input date-input" value="{{ date_from }}" title="Desde">
+        <input type="date" name="date_to" class="form-input date-input" value="{{ date_to }}" title="Hasta">
         <button type="submit" class="btn">Filtrar</button>
         {% if search or account_id or category or date_from or date_to %}
         <a href="/emails" class="btn">Limpiar</a>
@@ -53,8 +53,8 @@
 {% if preview_email %}
 <div class="email-body-preview">
     <strong>{{ preview_email.subject }}</strong>
-    <span style="color:var(--text-secondary);margin-left:0.5rem">— {{ preview_email.sender }}</span>
-    <hr style="border-color:var(--border);margin:0.5rem 0">
+    <span class="email-sender">— {{ preview_email.sender }}</span>
+    <hr class="email-divider">
     {{ preview_email.body or '(sin contenido)' }}
 </div>
 {% endif %}
