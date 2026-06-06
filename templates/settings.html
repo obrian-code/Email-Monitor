@@ -1,62 +1,184 @@
 {% extends "base.html" %}
 {% block content %}
 <div class="page-header">
-    <h1>⚙️ Configuración del Bot</h1>
-    <p class="noc-subtitle">Parámetros de operación del monitor</p>
+    <div>
+        <h1>⚙️ Configuración del Bot</h1>
+        <p class="update-info">Parámetros de operación del monitor</p>
+    </div>
 </div>
 
-<div class="card">
-    <form method="POST" class="form">
-        <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
-        <div class="card-body">
-            {% for key, label, field_type, default in fields %}
-            <div class="form-group">
-                <label for="{{ key }}">{{ label }}</label>
-                {% if field_type == 'number' %}
-                <input type="number" name="{{ key }}" id="{{ key }}" class="form-input"
-                       value="{{ current.get(key, default) }}" style="width:200px">
-                {% elif field_type == 'password' %}
-                <input type="password" name="{{ key }}" id="{{ key }}" class="form-input"
-                       value="{{ current.get(key, '') }}" placeholder="Valor actual oculto">
-                {% else %}
-                <input type="text" name="{{ key }}" id="{{ key }}" class="form-input"
-                       value="{{ current.get(key, default) }}">
-                {% endif %}
+<form method="POST">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+
+    <div class="settings-grid">
+        <!-- Monitor -->
+        <div class="card settings-card">
+            <div class="card-title">
+                <span class="card-icon">🔍</span>
+                Monitor
             </div>
-            {% endfor %}
+            <div class="card-body">
+                <div class="form-group">
+                    <label for="check_interval">Intervalo de revisión</label>
+                    <div class="input-group">
+                        <input type="number" name="check_interval" id="check_interval" class="form-input"
+                               value="{{ current.get('check_interval', '30') }}" min="10">
+                        <span class="input-suffix">seg</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="imap_timeout">Timeout IMAP</label>
+                    <div class="input-group">
+                        <input type="number" name="imap_timeout" id="imap_timeout" class="form-input"
+                               value="{{ current.get('imap_timeout', '30') }}" min="5">
+                        <span class="input-suffix">seg</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="max_emails_per_page">Correos por página</label>
+                    <input type="number" name="max_emails_per_page" id="max_emails_per_page" class="form-input"
+                           value="{{ current.get('max_emails_per_page', '50') }}" min="10" max="200">
+                </div>
+                <div class="form-group">
+                    <label for="date_format">Formato de fecha</label>
+                    <input type="text" name="date_format" id="date_format" class="form-input"
+                           value="{{ current.get('date_format', 'locale') }}" placeholder="locale o %d/%m/%Y %H:%M">
+                    <span class="form-hint">Usa "locale" para formato automático</span>
+                </div>
+            </div>
         </div>
-        <div class="form-actions">
-            <button type="submit" class="btn btn-primary">💾 Guardar configuración</button>
-            <a href="/" class="btn">Cancelar</a>
-        </div>
-    </form>
-</div>
 
-<div class="card" style="margin-top: 2rem;">
-    <div class="card-header">
-        <h2>📦 Backup y Restauración</h2>
+        <!-- Reintentos -->
+        <div class="card settings-card">
+            <div class="card-title">
+                <span class="card-icon">🔄</span>
+                Reintentos
+            </div>
+            <div class="card-body">
+                <div class="form-group">
+                    <label for="retry_interval">Intervalo base</label>
+                    <div class="input-group">
+                        <input type="number" name="retry_interval" id="retry_interval" class="form-input"
+                               value="{{ current.get('retry_interval', '60') }}" min="10">
+                        <span class="input-suffix">seg</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="max_retry_backoff">Backoff máximo</label>
+                    <div class="input-group">
+                        <input type="number" name="max_retry_backoff" id="max_retry_backoff" class="form-input"
+                               value="{{ current.get('max_retry_backoff', '300') }}" min="60">
+                        <span class="input-suffix">seg</span>
+                    </div>
+                    <span class="form-hint">Tiempo máximo entre reintentos</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Telegram -->
+        <div class="card settings-card">
+            <div class="card-title">
+                <span class="card-icon">📱</span>
+                Telegram
+            </div>
+            <div class="card-body">
+                <div class="form-group">
+                    <label for="telegram_token">Token del Bot</label>
+                    <input type="password" name="telegram_token" id="telegram_token" class="form-input"
+                           value="{{ current.get('telegram_token', '') }}" placeholder="123456:ABC-DEF...">
+                </div>
+                <div class="form-group">
+                    <label for="telegram_chat_id">Chat ID</label>
+                    <input type="text" name="telegram_chat_id" id="telegram_chat_id" class="form-input"
+                           value="{{ current.get('telegram_chat_id', '') }}" placeholder="-1001234567890">
+                </div>
+            </div>
+        </div>
+
+        <!-- SMTP -->
+        <div class="card settings-card">
+            <div class="card-title">
+                <span class="card-icon">📧</span>
+                SMTP / Email
+            </div>
+            <div class="card-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="smtp_server">Servidor</label>
+                        <input type="text" name="smtp_server" id="smtp_server" class="form-input"
+                               value="{{ current.get('smtp_server', '') }}" placeholder="smtp.gmail.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="smtp_port">Puerto</label>
+                        <input type="number" name="smtp_port" id="smtp_port" class="form-input"
+                               value="{{ current.get('smtp_port', '587') }}">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="smtp_user">Usuario</label>
+                        <input type="text" name="smtp_user" id="smtp_user" class="form-input"
+                               value="{{ current.get('smtp_user', '') }}" placeholder="correo@gmail.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="smtp_password">Contraseña</label>
+                        <input type="password" name="smtp_password" id="smtp_password" class="form-input"
+                               value="{{ current.get('smtp_password', '') }}" placeholder="Valor actual oculto">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="alert_email_to">Email destino alertas</label>
+                    <input type="text" name="alert_email_to" id="alert_email_to" class="form-input"
+                           value="{{ current.get('alert_email_to', '') }}" placeholder="admin@empresa.com">
+                </div>
+            </div>
+        </div>
+
+        <!-- Webhook -->
+        <div class="card settings-card">
+            <div class="card-title">
+                <span class="card-icon">🔗</span>
+                Webhook
+            </div>
+            <div class="card-body">
+                <div class="form-group">
+                    <label for="webhook_urls">URLs de Webhook</label>
+                    <input type="text" name="webhook_urls" id="webhook_urls" class="form-input"
+                           value="{{ current.get('webhook_urls', '') }}" placeholder="https://api.ejemplo.com/hook">
+                    <span class="form-hint">Separadas por coma si son múltiples</span>
+                </div>
+                <div class="webhook-test">
+                    <button type="button" class="btn btn-sm" onclick="testWebhook()">📤 Probar webhook</button>
+                    <span id="webhook-result" class="webhook-result"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-actions-bar">
+        <button type="submit" class="btn btn-primary btn-lg">💾 Guardar configuración</button>
+        <a href="/" class="btn btn-lg">Cancelar</a>
+    </div>
+</form>
+
+<hr class="divider">
+
+<!-- Backup -->
+<div class="card">
+    <div class="card-title">
+        <span class="card-icon">📦</span>
+        Backup y Restauración
     </div>
     <div class="card-body">
-        <p>Exporta toda la base de datos (cuentas, correos, alertas, configuración) como JSON.</p>
-        <div style="display:flex; gap:1rem; align-items:center; flex-wrap:wrap;">
+        <p class="backup-desc">Exporta toda la base de datos (cuentas, correos, alertas, configuración) como JSON.</p>
+        <div class="backup-actions">
             <a href="/api/backup" class="btn btn-primary">📥 Descargar Backup</a>
-            <form method="POST" action="/api/backup/restore" enctype="multipart/form-data" style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+            <form method="POST" action="/api/backup/restore" enctype="multipart/form-data" class="restore-form">
                 <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
-                <input type="file" name="file" accept=".json" class="form-input" required style="max-width:300px">
+                <input type="file" name="file" accept=".json" class="form-input" required>
                 <button type="submit" class="btn btn-warning" onclick="return confirm('Esto reemplazará TODOS los datos actuales. ¿Continuar?')">⬆️ Restaurar</button>
             </form>
         </div>
-    </div>
-</div>
-
-<div class="card" style="margin-top: 2rem;">
-    <div class="card-header">
-        <h2>🔗 Probar Webhook</h2>
-    </div>
-    <div class="card-body">
-        <p>Envía un evento de prueba a las URLs de webhook configuradas.</p>
-        <button class="btn btn-primary" onclick="testWebhook()">📤 Enviar prueba</button>
-        <span id="webhook-result" style="margin-left:1rem;font-size:0.85rem;"></span>
     </div>
 </div>
 
@@ -65,15 +187,19 @@ async function testWebhook() {
     const btn = event.target;
     const result = document.getElementById('webhook-result');
     btn.disabled = true;
-    result.textContent = 'Enviando...';
+    btn.textContent = 'Enviando...';
+    result.textContent = '';
     try {
         const res = await fetch('/api/webhook/test', { method: 'POST' });
         const data = await res.json();
         result.textContent = data.success ? '✅ Enviado exitosamente' : '❌ ' + (data.error || 'Error');
+        result.className = 'webhook-result ' + (data.success ? 'result-success' : 'result-error');
     } catch(e) {
         result.textContent = '❌ Error de conexión';
+        result.className = 'webhook-result result-error';
     }
     btn.disabled = false;
+    btn.textContent = '📤 Probar webhook';
 }
 </script>
 {% endblock %}
