@@ -47,7 +47,7 @@ def list_filters():
             grouped["senders"]["trusted"].append(value)
         elif cat == "clients" and field == "from":
             grouped["senders"]["clients"].append(value)
-    return render_template("filters.html", filters=grouped)
+    return render_template("filters.html", filters=grouped, active_page="filters")
 
 
 @filters_bp.route("/save", methods=["POST"])

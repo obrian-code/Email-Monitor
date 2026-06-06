@@ -63,4 +63,5 @@ def list_emails():
         date_from=date_from,
         date_to=date_to,
         preview_email=preview_email,
+        active_page="emails",
     )

@@ -18,4 +18,4 @@ def check_auth():
 def list_audit():
     limit = request.args.get("limit", 200, type=int)
     entries = audit_repository.get_recent(limit=limit)
-    return render_template("audit.html", entries=entries)
+    return render_template("audit.html", entries=entries, active_page="audit")

@@ -17,34 +17,43 @@
                 </div>
             </div>
             <nav class="sidebar-nav">
-                <a href="/" class="nav-item">Dashboard</a>
+                <a href="/" class="nav-item {% if active_page == 'dashboard' %}nav-active{% endif %}">Dashboard</a>
                 {% if current_user and current_user.role in ('admin', 'operator') %}
-                <a href="/accounts" class="nav-item">Cuentas</a>
+                <a href="/accounts" class="nav-item {% if active_page == 'accounts' %}nav-active{% endif %}">Cuentas</a>
                 {% endif %}
-                <a href="/emails" class="nav-item">Correos</a>
-                <a href="/bounces" class="nav-item">Rebotes</a>
-                <a href="/alerts" class="nav-item">
+                <a href="/emails" class="nav-item {% if active_page == 'emails' %}nav-active{% endif %}">Correos</a>
+                <a href="/bounces" class="nav-item {% if active_page == 'bounces' %}nav-active{% endif %}">Rebotes</a>
+                <a href="/alerts" class="nav-item {% if active_page == 'alerts' %}nav-active{% endif %}">
                     Alertas
                     <span class="badge" id="alert-badge">0</span>
                 </a>
-                <a href="/notifications" class="nav-item">Notificaciones</a>
+                <a href="/notifications" class="nav-item {% if active_page == 'notifications' %}nav-active{% endif %}">Notificaciones</a>
                 {% if current_user and current_user.role == 'admin' %}
-                <a href="/users" class="nav-item">Usuarios</a>
-                <a href="/settings" class="nav-item">Configuración</a>
-                <a href="/audit" class="nav-item">Auditoría</a>
+                <a href="/users" class="nav-item {% if active_page == 'users' %}nav-active{% endif %}">Usuarios</a>
+                <a href="/settings" class="nav-item {% if active_page == 'settings' %}nav-active{% endif %}">Configuración</a>
+                <a href="/audit" class="nav-item {% if active_page == 'audit' %}nav-active{% endif %}">Auditoría</a>
                 {% endif %}
-                <a href="/health" class="nav-item">Salud</a>
+                <a href="/health" class="nav-item {% if active_page == 'health' %}nav-active{% endif %}">Salud</a>
                 {% if current_user and current_user.role in ('admin', 'operator') %}
-                <a href="/filters" class="nav-item">Filtros</a>
+                <a href="/filters" class="nav-item {% if active_page == 'filters' %}nav-active{% endif %}">Filtros</a>
                 {% endif %}
-                <a href="/logs" class="nav-item">Logs</a>
+                <a href="/logs" class="nav-item {% if active_page == 'logs' %}nav-active{% endif %}">Logs</a>
+                <a href="/logout" class="nav-item nav-logout">🚪 Cerrar sesión</a>
             </nav>
             <div class="sidebar-footer">
                 {% if current_user %}
                 <div class="user-info">
-                    <span class="user-role {{ current_user.role }}">{{ current_user.username }}</span>
-                    <span class="user-role-label">{{ current_user.role }}</span>
-                    <a href="/logout" class="logout-link">Cerrar sesión</a>
+                    <div class="user-avatar">
+                        <span class="avatar-icon">{{ current_user.username[0]|upper }}</span>
+                        <div class="user-details">
+                            <span class="user-role">{{ current_user.username }}</span>
+                            <span class="user-role-label {{ current_user.role }}">{{ current_user.role }}</span>
+                        </div>
+                    </div>
+                    <a href="/logout" class="btn-logout">
+                        <span class="logout-icon">🚪</span>
+                        <span>Cerrar sesión</span>
+                    </a>
                 </div>
                 {% endif %}
                 <div class="bot-indicator" id="bot-indicator">

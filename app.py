@@ -46,8 +46,11 @@ def create_app() -> Flask:
     app.register_blueprint(audit_bp)
 
     @app.context_processor
-    def inject_csrf():
-        return dict(csrf_token=generate_csrf_token())
+    def inject_globals():
+        return dict(
+            csrf_token=generate_csrf_token(),
+            current_user=AuthService.get_current_user()
+        )
 
     @app.route("/health")
     def health_check():

@@ -34,7 +34,7 @@ def list_accounts():
                 "latency_ms": h.get("latency_ms"),
                 "last_check": h.get("checked_at"),
             }
-    return render_template("accounts.html", accounts=account_list, health=health_by_user)
+    return render_template("accounts.html", accounts=account_list, health=health_by_user, active_page="accounts")
 
 
 @accounts.route("/new", methods=["GET", "POST"])

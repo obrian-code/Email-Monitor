@@ -34,4 +34,4 @@ def index():
                 "last_check": None,
                 "active": a.get("active", True),
             })
-    return render_template("health.html", health=health_list)
+    return render_template("health.html", health=health_list, active_page="health")

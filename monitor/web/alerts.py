@@ -26,7 +26,7 @@ def list_alerts():
     total = alert_repository.count(unresolved_only=unresolved_only)
     total_pages = max(1, (total + per_page - 1) // per_page)
     return render_template("alerts.html", alerts=alert_list, unresolved_only=unresolved_only,
-                           page=page, total=total, total_pages=total_pages)
+                           page=page, total=total, total_pages=total_pages, active_page="alerts")
 
 
 @alerts.route("/<int:aid>/resolve", methods=["POST"])

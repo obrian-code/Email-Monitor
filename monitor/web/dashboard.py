@@ -62,6 +62,7 @@ def index():
         stats=stats,
         health=health,
         alerts=recent_alerts,
+        active_page="dashboard",
     )
 
 
@@ -78,7 +79,7 @@ def logs():
     else:
         filtered = all_logs
 
-    return render_template("logs.html", logs=filtered, current_level=level)
+    return render_template("logs.html", logs=filtered, current_level=level, active_page="logs")
 
 
 @dashboard.route("/bounces")
@@ -95,7 +96,7 @@ def bounces():
     total = bounce_repository.count(search=search or None)
     total_pages = max(1, (total + per_page - 1) // per_page)
     return render_template("bounces.html", bounces=bounce_list, search=search,
-                           page=page, total=total, total_pages=total_pages)
+                           page=page, total=total, total_pages=total_pages, active_page="bounces")
 
 
 @dashboard.route("/notifications")
@@ -116,4 +117,4 @@ def notifications():
         t = n.get("type", "normal")
         counts[t] = counts.get(t, 0) + 1
 
-    return render_template("notifications.html", notifications=filtered, current_type=type_filter, counts=counts)
+    return render_template("notifications.html", notifications=filtered, current_type=type_filter, counts=counts, active_page="notifications")

@@ -20,7 +20,7 @@ def check_auth():
 @users_bp.route("")
 def list_users():
     users = AuthService.get_all_users()
-    return render_template("users.html", users=users)
+    return render_template("users.html", users=users, active_page="users")
 
 
 @users_bp.route("/new", methods=["GET", "POST"])

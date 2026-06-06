@@ -55,4 +55,4 @@ def list_settings():
         return redirect(url_for("settings.list_settings"))
 
     current = setting_repository.get_all()
-    return render_template("settings.html", fields=SETTINGS_FIELDS, current=current)
+    return render_template("settings.html", fields=SETTINGS_FIELDS, current=current, active_page="settings")
