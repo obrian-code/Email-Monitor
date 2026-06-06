@@ -83,8 +83,8 @@
 
                 {% if user and user.id %}
                 <div class="form-group">
-                    <label class="toggle-label">
-                        <input type="checkbox" name="is_active" {% if user.is_active %}checked{% endif %} class="toggle-input">
+                    <label class="toggle-label" for="is_active">
+                        <input type="checkbox" id="is_active" name="is_active" {% if user.is_active %}checked{% endif %} class="toggle-input">
                         <span class="toggle-switch"></span>
                         <span class="toggle-text">
                             <span class="toggle-title">Usuario activo</span>
