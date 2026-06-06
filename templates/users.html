@@ -1,50 +1,91 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="noc-header">
-    <h1>Gestión de Usuarios</h1>
-    <p class="noc-subtitle">Administra los usuarios del sistema</p>
+<div class="page-header">
+    <div>
+        <h1>Gestión de Usuarios</h1>
+        <p class="update-info">Administra los usuarios del sistema</p>
+    </div>
+    <div class="header-actions">
+        <a href="/users/new" class="btn btn-primary">+ Nuevo Usuario</a>
+    </div>
 </div>
 
 <div class="card">
-    <div class="card-header">
-        <span>{{ users|length }} usuario(s)</span>
-        <a href="/users/new" class="btn btn-primary">+ Nuevo Usuario</a>
+    <div class="card-title">
+        <span>{{ users|length }} usuario(s) registrado(s)</span>
     </div>
-    <table class="table">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Usuario</th>
-                <th>Rol</th>
-                <th>Activo</th>
-                <th>Creado</th>
-                <th>Último acceso</th>
-                <th>Acciones</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for u in users %}
-            <tr>
-                <td>{{ u.id }}</td>
-                <td>{{ u.username }}</td>
-                <td><span class="user-role {{ u.role }}">{{ u.role }}</span></td>
-                <td>{% if u.is_active %}✅{% else %}❌{% endif %}</td>
-                <td><span class="format-date" data-utc="{{ u.created_at or '' }}">{{ u.created_at[:10] if u.created_at else 'N/A' }}</span></td>
-                <td>{{ u.last_login[:16] if u.last_login else 'Nunca' }}</td>
-                <td>
-                    <a href="/users/{{ u.id }}/edit" class="btn-sm">Editar</a>
-                    {% if u.username != 'admin' %}
-                    <form method="POST" action="/users/{{ u.id }}/delete" style="display:inline" onsubmit="return confirm('¿Eliminar usuario {{ u.username }}?')">
-                        <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
-                        <button type="submit" class="btn-sm btn-danger">Eliminar</button>
-                    </form>
-                    {% endif %}
-                </td>
-            </tr>
-            {% else %}
-            <tr><td colspan="7" class="empty-state">No hay usuarios</td></tr>
-            {% endfor %}
-        </tbody>
-    </table>
+    <div class="card-body">
+        {% if users %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Usuario</th>
+                    <th>Rol</th>
+                    <th>Estado</th>
+                    <th>Creado</th>
+                    <th>Último acceso</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>
+                        <div class="user-cell">
+                            <span class="user-cell-avatar {{ u.role }}">{{ u.username[0]|upper }}</span>
+                            <div class="user-cell-info">
+                                <span class="user-cell-name">{{ u.username }}</span>
+                                <span class="user-cell-id">ID: {{ u.id }}</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="tag tag-{{ u.role }}">{{ u.role }}</span>
+                    </td>
+                    <td>
+                        {% if u.is_active %}
+                        <span class="status-indicator status-active">
+                            <span class="status-dot"></span>
+                            Activo
+                        </span>
+                        {% else %}
+                        <span class="status-indicator status-inactive">
+                            <span class="status-dot"></span>
+                            Inactivo
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td><span class="format-date" data-utc="{{ u.created_at or '' }}">{{ u.created_at[:10] if u.created_at else 'N/A' }}</span></td>
+                    <td>
+                        {% if u.last_login %}
+                        <span class="format-date" data-utc="{{ u.last_login or '' }}">{{ u.last_login[:16] }}</span>
+                        {% else %}
+                        <span class="text-muted">Nunca</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="actions">
+                            <a href="/users/{{ u.id }}/edit" class="btn btn-sm">Editar</a>
+                            {% if u.username != 'admin' %}
+                            <form method="POST" action="/users/{{ u.id }}/delete" style="display:inline" onsubmit="return confirm('¿Eliminar usuario {{ u.username }}? Esta acción no se puede deshacer.')">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+                                <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">👤</div>
+            <h3>No hay usuarios registrados</h3>
+            <p>Crea el primer usuario para comenzar</p>
+            <a href="/users/new" class="btn btn-primary" style="margin-top: 1rem">+ Crear Usuario</a>
+        </div>
+        {% endif %}
+    </div>
 </div>
 {% endblock %}
