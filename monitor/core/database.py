@@ -74,12 +74,14 @@ def _get_accounts(data) -> list:
         return accts if accts else [data]
     return []
 
-
+# git commit -m "feat(database): sincronizar cuentas con emails.json"
 def import_from_json(json_path: str | None = None) -> bool:
     from monitor.database.models import Account, Filter
 
     session = get_session()
-    base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    base_dir = os.path.dirname(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    )
 
     if json_path:
         data = _load_json(json_path)
@@ -91,34 +93,84 @@ def import_from_json(json_path: str | None = None) -> bool:
 
     imported = False
 
+    # ------------------------------------------------------------------
+    # CUENTAS: inserta nuevas y actualiza las existentes
+    # ------------------------------------------------------------------
     accounts_data = _get_accounts(data)
+
     if accounts_data:
-        existing_count = session.query(Account).count()
-        if existing_count == 0:
-            for acc in accounts_data:
-                password = acc.get("password") or acc.get("pass", "")
+        inserted = 0
+        updated = 0
+
+        for acc in accounts_data:
+            user = acc.get("user")
+
+            if not user:
+                continue
+
+            account = session.query(Account).filter_by(user=user).first()
+
+            password = acc.get("password") or acc.get("pass", "")
+
+            if account:
+                changed = False
+
+                fields = {
+                    "name": acc.get("name", ""),
+                    "password": password,
+                    "server": acc.get("server", "imap.gmail.com"),
+                    "port": acc.get("port", 993),
+                    "ssl": acc.get("ssl", True),
+                    "active": acc.get("active", True),
+                }
+
+                for field, value in fields.items():
+                    if getattr(account, field) != value:
+                        setattr(account, field, value)
+                        changed = True
+
+                if changed:
+                    updated += 1
+
+            else:
                 account = Account(
                     name=acc.get("name", ""),
-                    user=acc["user"],
+                    user=user,
                     password=password,
                     server=acc.get("server", "imap.gmail.com"),
                     port=acc.get("port", 993),
                     ssl=acc.get("ssl", True),
                     active=acc.get("active", True),
                 )
+
                 session.add(account)
+                inserted += 1
+
+        if inserted or updated:
             session.commit()
-            logger.info("Imported %d accounts from JSON", len(accounts_data))
+
+            logger.info(
+                "Accounts synchronized: %d inserted, %d updated",
+                inserted,
+                updated,
+            )
+
             imported = True
         else:
-            logger.info("Accounts already exist (%d), skipping import", existing_count)
+            logger.info("No account changes detected")
 
+    # ------------------------------------------------------------------
+    # FILTROS
+    # ------------------------------------------------------------------
     filters_path = os.path.join(base_dir, "data", "filters.json")
     filters_data = _load_json(filters_path)
+
     if filters_data:
         existing_count = session.query(Filter).count()
+
         if existing_count == 0:
             count = 0
+
             for category, rules in filters_data.items():
                 for rule in rules:
                     f = Filter(
@@ -129,11 +181,20 @@ def import_from_json(json_path: str | None = None) -> bool:
                     )
                     session.add(f)
                     count += 1
+
             session.commit()
-            logger.info("Imported %d filter rules from JSON", count)
+
+            logger.info(
+                "Imported %d filter rules from JSON",
+                count,
+            )
+
             imported = True
         else:
-            logger.info("Filters already exist (%d), skipping import", existing_count)
+            logger.info(
+                "Filters already exist (%d), skipping import",
+                existing_count,
+            )
 
     return imported
 
